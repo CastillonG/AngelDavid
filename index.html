@@ -1,4554 +1,1123 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#111111" />
-  <title>RentMach | Control de Maquinaria</title>
-
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    :root {
-      --black: #111111;
-      --black-2: #1b1b1b;
-      --black-3: #262626;
-      --yellow: #ffd600;
-      --yellow-2: #ffea65;
-      --white: #ffffff;
-      --soft: #f6f6f3;
-      --gray: #929292;
-      --gray-2: #ddddda;
-      --green: #24c875;
-      --red: #ef4444;
-      --orange: #ff9d00;
-    }
-
-    body {
-      font-family:
-        Inter,
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        sans-serif;
-      background: #f4f4f1;
-      color: var(--black);
-      min-height: 100vh;
-    }
-
-    button,
-    input,
-    select,
-    textarea {
-      font: inherit;
-    }
-
-    button {
-      cursor: pointer;
-    }
-
-    .app {
-      min-height: 100vh;
-      padding-bottom: 95px;
-    }
-
-    /* =========================
-       HEADER
-    ========================== */
-
-    .topbar {
-      height: 78px;
-      padding: 0 28px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--black);
-      color: white;
-      position: sticky;
-      top: 0;
-      z-index: 30;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: var(--yellow);
-      color: var(--black);
-      display: grid;
-      place-items: center;
-      font-size: 22px;
-      font-weight: 900;
-    }
-
-    .brand h1 {
-      font-size: 19px;
-      letter-spacing: -0.7px;
-    }
-
-    .brand p {
-      font-size: 11px;
-      color: #9c9c9c;
-      margin-top: 2px;
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 9px;
-    }
-
-    .icon-btn {
-      height: 42px;
-      min-width: 42px;
-      padding: 0 13px;
-      border-radius: 12px;
-      border: 1px solid #333;
-      color: white;
-      background: #202020;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      transition: 0.2s;
-    }
-
-    .icon-btn:hover {
-      background: #2c2c2c;
-      transform: translateY(-1px);
-    }
-
-    .icon-btn.calendar-warning {
-      border-color: var(--yellow);
-    }
-
-    .calendar-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 100%;
-      background: var(--yellow);
-      display: none;
-    }
-
-    /* =========================
-       LAYOUT
-    ========================== */
-
-    .page {
-      display: none;
-      max-width: 1400px;
-      margin: auto;
-      padding: 28px;
-    }
-
-    .page.active {
-      display: block;
-    }
-
-    .page-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 18px;
-      margin-bottom: 25px;
-    }
-
-    .page-header h2 {
-      font-size: 29px;
-      letter-spacing: -1.3px;
-    }
-
-    .page-header p {
-      color: #767676;
-      font-size: 14px;
-      margin-top: 5px;
-    }
-
-    /* =========================
-       DASHBOARD
-    ========================== */
-
-    .metric-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-      margin-bottom: 16px;
-    }
-
-    .metric {
-      background: white;
-      border: 1px solid #e1e1dd;
-      border-radius: 20px;
-      padding: 21px;
-      min-height: 140px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .metric.dark {
-      background: var(--black);
-      color: white;
-      border-color: var(--black);
-    }
-
-    .metric.yellow {
-      background: var(--yellow);
-      border-color: var(--yellow);
-    }
-
-    .metric-label {
-      text-transform: uppercase;
-      font-size: 10px;
-      letter-spacing: 1.1px;
-      font-weight: 800;
-      color: #888;
-    }
-
-    .metric.dark .metric-label {
-      color: #aaa;
-    }
-
-    .metric.yellow .metric-label {
-      color: #403a00;
-    }
-
-    .metric-value {
-      font-size: 30px;
-      line-height: 1;
-      font-weight: 850;
-      letter-spacing: -1.3px;
-      margin-top: 14px;
-    }
-
-    .metric-sub {
-      color: #848484;
-      font-size: 12px;
-      margin-top: 9px;
-    }
-
-    .metric.dark .metric-sub {
-      color: #8d8d8d;
-    }
-
-    .metric.yellow .metric-sub {
-      color: #514a00;
-    }
-
-    .trend {
-      position: absolute;
-      right: 16px;
-      bottom: 15px;
-      background: #eafff3;
-      color: #078540;
-      border-radius: 20px;
-      padding: 5px 8px;
-      font-size: 10px;
-      font-weight: 800;
-    }
-
-    .dashboard-layout {
-      display: grid;
-      grid-template-columns: 1.7fr 1fr;
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-
-    .panel {
-      background: white;
-      border: 1px solid #e1e1dd;
-      border-radius: 22px;
-      padding: 21px;
-    }
-
-    .panel-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 19px;
-    }
-
-    .panel-head h3 {
-      font-size: 16px;
-      letter-spacing: -0.4px;
-    }
-
-    .tag {
-      padding: 6px 9px;
-      font-size: 10px;
-      font-weight: 800;
-      border-radius: 8px;
-      background: #f0f0ed;
-    }
-
-    .chart-box {
-      min-height: 285px;
-      position: relative;
-    }
-
-    .chart-values {
-      height: 215px;
-      position: relative;
-      border-bottom: 1px solid #ddd;
-      border-left: 1px solid #eee;
-      margin: 5px 5px 0 10px;
-    }
-
-    .chart-svg {
-      position: absolute;
-      width: 100%;
-      height: 100%;
-      overflow: visible;
-    }
-
-    .chart-labels {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      font-size: 9px;
-      color: #919191;
-      padding: 10px 0 0 8px;
-    }
-
-    .chart-labels span {
-      text-align: center;
-    }
-
-    .ranking-row {
-      padding: 13px 0;
-      border-bottom: 1px solid #ededeb;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .ranking-row:last-child {
-      border-bottom: 0;
-    }
-
-    .rank-info {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .rank-number {
-      width: 27px;
-      height: 27px;
-      min-width: 27px;
-      border-radius: 9px;
-      display: grid;
-      place-items: center;
-      font-size: 11px;
-      font-weight: 850;
-      background: var(--yellow);
-    }
-
-    .rank-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 11px;
-      background: #f5f5f2;
-      display: grid;
-      place-items: center;
-      font-size: 20px;
-    }
-
-    .rank-name {
-      font-size: 13px;
-      font-weight: 750;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .rank-sub {
-      font-size: 10px;
-      color: #969696;
-      margin-top: 3px;
-    }
-
-    .rank-value {
-      text-align: right;
-      font-weight: 850;
-      font-size: 13px;
-    }
-
-    .rank-value small {
-      display: block;
-      color: #999;
-      font-weight: 500;
-      font-size: 9px;
-      margin-top: 2px;
-    }
-
-    .lower-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 16px;
-    }
-
-    .client-card {
-      background: var(--yellow);
-      border: 0;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .client-big {
-      width: 58px;
-      height: 58px;
-      border-radius: 17px;
-      display: grid;
-      place-items: center;
-      background: var(--black);
-      color: var(--yellow);
-      font-size: 24px;
-      margin-bottom: 30px;
-    }
-
-    .client-name {
-      font-size: 21px;
-      font-weight: 900;
-      letter-spacing: -0.7px;
-    }
-
-    .client-stats {
-      display: flex;
-      gap: 25px;
-      margin-top: 13px;
-    }
-
-    .client-stat strong {
-      display: block;
-      font-size: 16px;
-    }
-
-    .client-stat small {
-      font-size: 9px;
-      text-transform: uppercase;
-      font-weight: 700;
-      color: #554c00;
-    }
-
-    .maintenance-item {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      padding: 11px 0;
-      border-bottom: 1px solid #ededeb;
-    }
-
-    .maintenance-item:last-child {
-      border-bottom: 0;
-    }
-
-    .maint-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
-      display: grid;
-      place-items: center;
-      background: #f2f2ef;
-      font-size: 19px;
-    }
-
-    .maint-content {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .maint-content strong {
-      font-size: 12px;
-    }
-
-    .maint-content p {
-      font-size: 10px;
-      color: #888;
-      margin-top: 2px;
-    }
-
-    .maint-days {
-      font-size: 11px;
-      font-weight: 850;
-      border-radius: 9px;
-      background: var(--yellow);
-      padding: 6px 8px;
-      white-space: nowrap;
-    }
-
-    .maint-days.overdue {
-      background: #ffe1e1;
-      color: #b60000;
-    }
-
-    .usage-bar {
-      width: 100%;
-      height: 8px;
-      border-radius: 20px;
-      background: #ebebe8;
-      overflow: hidden;
-      margin-top: 6px;
-    }
-
-    .usage-fill {
-      height: 100%;
-      background: var(--black);
-      border-radius: 20px;
-    }
-
-    /* =========================
-       MACHINERY
-    ========================== */
-
-    .machine-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 17px;
-    }
-
-    .machine-card {
-      background: white;
-      border: 1px solid #dfdfdc;
-      border-radius: 23px;
-      min-height: 270px;
-      overflow: hidden;
-      position: relative;
-      transition: 0.22s ease;
-      cursor: pointer;
-    }
-
-    .machine-card:hover {
-      transform: translateY(-4px);
-      border-color: #b9b9b5;
-      box-shadow: 0 15px 35px rgba(0,0,0,.06);
-    }
-
-    .machine-card:hover .machine-title-float {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .machine-image-area {
-      height: 205px;
-      display: grid;
-      place-items: center;
-      position: relative;
-      background: #f7f7f4;
-      overflow: hidden;
-    }
-
-    .machine-image-area img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .machine-emoji {
-      font-size: 92px;
-      filter: grayscale(.15);
-      transition: transform .25s;
-      z-index: 2;
-    }
-
-    .machine-card:hover .machine-emoji {
-      transform: scale(1.07);
-    }
-
-    .unit-status-grid {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      z-index: 1;
-    }
-
-    .unit-status-grid.count-1 {
-      grid-template-columns: 1fr;
-    }
-
-    .unit-status-grid.count-2 {
-      grid-template-columns: 1fr 1fr;
-    }
-
-    .unit-status-grid.count-3,
-    .unit-status-grid.count-4 {
-      grid-template-columns: 1fr 1fr;
-      grid-template-rows: 1fr 1fr;
-    }
-
-    .unit-status-grid.count-5,
-    .unit-status-grid.count-6 {
-      grid-template-columns: repeat(3,1fr);
-      grid-template-rows: 1fr 1fr;
-    }
-
-    .unit-zone {
-      border: 1px solid rgba(0,0,0,.025);
-      display: flex;
-      align-items: flex-start;
-      justify-content: flex-end;
-      padding: 8px;
-      background: transparent;
-    }
-
-    .unit-zone.rented {
-      background: rgba(36,200,117,.24);
-    }
-
-    .unit-zone .money {
-      opacity: 0;
-      background: var(--green);
-      color: white;
-      width: 27px;
-      height: 27px;
-      border-radius: 100%;
-      display: grid;
-      place-items: center;
-      font-size: 12px;
-      font-weight: 900;
-    }
-
-    .unit-zone.rented .money {
-      opacity: 1;
-    }
-
-    .machine-title-float {
-      position: absolute;
-      left: 12px;
-      bottom: 12px;
-      z-index: 5;
-      background: var(--black);
-      color: white;
-      border-radius: 9px;
-      padding: 7px 10px;
-      font-size: 11px;
-      font-weight: 750;
-      opacity: 0;
-      transform: translateY(5px);
-      transition: 0.2s;
-    }
-
-    .machine-footer {
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .machine-footer h3 {
-      font-size: 15px;
-      letter-spacing: -.3px;
-    }
-
-    .machine-footer p {
-      color: #999;
-      font-size: 10px;
-      margin-top: 3px;
-    }
-
-    .machine-availability {
-      font-size: 10px;
-      padding: 6px 8px;
-      border-radius: 10px;
-      font-weight: 800;
-      background: #ecfff4;
-      color: #0a8544;
-      white-space: nowrap;
-    }
-
-    .machine-availability.full {
-      background: #ededed;
-      color: #777;
-    }
-
-    .add-machine-card {
-      background: transparent;
-      border: 2px dashed #cacac6;
-      display: grid;
-      place-items: center;
-      min-height: 270px;
-      cursor: pointer;
-    }
-
-    .add-machine-card:hover {
-      background: #fafaf7;
-      border-color: var(--black);
-    }
-
-    .add-circle {
-      width: 58px;
-      height: 58px;
-      border-radius: 100%;
-      background: var(--yellow);
-      display: grid;
-      place-items: center;
-      font-size: 30px;
-      margin: auto auto 11px;
-    }
-
-    .add-machine-card strong {
-      font-size: 13px;
-    }
-
-    .add-machine-card p {
-      font-size: 10px;
-      color: #999;
-      margin-top: 4px;
-      text-align: center;
-    }
-
-    /* =========================
-       BOTTOM NAV
-    ========================== */
-
-    .bottom-nav {
-      height: 70px;
-      background: var(--black);
-      border-radius: 19px;
-      position: fixed;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 50;
-      width: min(500px, calc(100% - 28px));
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      box-shadow: 0 14px 40px rgba(0,0,0,.22);
-    }
-
-    .nav-btn {
-      width: 120px;
-      border: 0;
-      background: transparent;
-      color: #777;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      font-size: 10px;
-      font-weight: 700;
-    }
-
-    .nav-btn .nav-icon {
-      font-size: 19px;
-    }
-
-    .nav-btn.active {
-      color: var(--yellow);
-    }
-
-    .rent-main-btn {
-      position: relative;
-      width: 56px;
-      height: 56px;
-      border-radius: 100%;
-      border: 5px solid #f4f4f1;
-      background: var(--yellow);
-      color: var(--black);
-      font-size: 29px;
-      font-weight: 300;
-      transform: translateY(-20px);
-      box-shadow: 0 7px 17px rgba(0,0,0,.24);
-    }
-
-    /* =========================
-       MODAL
-    ========================== */
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,.56);
-      backdrop-filter: blur(5px);
-      z-index: 100;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal {
-      background: white;
-      width: min(760px, 100%);
-      max-height: 91vh;
-      overflow-y: auto;
-      border-radius: 25px;
-      box-shadow: 0 30px 80px rgba(0,0,0,.28);
-    }
-
-    .modal.large {
-      width: min(1020px, 100%);
-    }
-
-    .modal-header {
-      min-height: 75px;
-      padding: 17px 21px;
-      border-bottom: 1px solid #ededeb;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 15px;
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: white;
-    }
-
-    .modal-header h2 {
-      font-size: 19px;
-      letter-spacing: -.6px;
-    }
-
-    .modal-header p {
-      font-size: 10px;
-      color: #999;
-      margin-top: 2px;
-    }
-
-    .close-btn {
-      border: 0;
-      width: 38px;
-      height: 38px;
-      border-radius: 100%;
-      background: #f0f0ed;
-      font-size: 16px;
-    }
-
-    .modal-body {
-      padding: 22px;
-    }
-
-    .modal-footer {
-      padding: 15px 22px 22px;
-      display: flex;
-      justify-content: flex-end;
-      gap: 9px;
-    }
-
-    .btn {
-      min-height: 42px;
-      border: 0;
-      border-radius: 12px;
-      padding: 0 16px;
-      font-weight: 800;
-      font-size: 12px;
-    }
-
-    .btn-primary {
-      background: var(--yellow);
-      color: var(--black);
-    }
-
-    .btn-dark {
-      background: var(--black);
-      color: white;
-    }
-
-    .btn-light {
-      background: #efefec;
-      color: var(--black);
-    }
-
-    .btn-danger {
-      background: #ffe0e0;
-      color: #a40000;
-    }
-
-    /* =========================
-       FORMS
-    ========================== */
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 13px;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .field.full {
-      grid-column: 1 / -1;
-    }
-
-    .field label {
-      font-size: 10px;
-      text-transform: uppercase;
-      font-weight: 850;
-      letter-spacing: .6px;
-      color: #757575;
-    }
-
-    .field input,
-    .field select,
-    .field textarea {
-      width: 100%;
-      min-height: 45px;
-      border-radius: 11px;
-      border: 1px solid #d8d8d4;
-      background: #fafaf8;
-      padding: 10px 12px;
-      outline: none;
-      transition: .15s;
-    }
-
-    .field textarea {
-      resize: vertical;
-      min-height: 80px;
-    }
-
-    .field input:focus,
-    .field select:focus,
-    .field textarea:focus {
-      border-color: var(--black);
-      background: white;
-      box-shadow: 0 0 0 3px rgba(255,214,0,.3);
-    }
-
-    .section-title {
-      margin: 24px 0 12px;
-      font-weight: 850;
-      font-size: 13px;
-      padding-bottom: 9px;
-      border-bottom: 1px solid #ececea;
-    }
-
-    /* =========================
-       MACHINE DETAILS
-    ========================== */
-
-    .machine-detail-top {
-      display: grid;
-      grid-template-columns: 210px 1fr;
-      gap: 19px;
-    }
-
-    .detail-image {
-      min-height: 210px;
-      border-radius: 18px;
-      background: #f3f3ef;
-      overflow: hidden;
-      display: grid;
-      place-items: center;
-      font-size: 87px;
-    }
-
-    .detail-image img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .detail-name {
-      font-size: 27px;
-      font-weight: 900;
-      letter-spacing: -1px;
-    }
-
-    .detail-category {
-      font-size: 11px;
-      color: #999;
-      margin-top: 3px;
-    }
-
-    .detail-stats {
-      display: grid;
-      grid-template-columns: repeat(2,1fr);
-      gap: 9px;
-      margin-top: 17px;
-    }
-
-    .detail-stat {
-      border-radius: 13px;
-      padding: 12px;
-      background: #f5f5f2;
-    }
-
-    .detail-stat span {
-      font-size: 9px;
-      color: #868686;
-      text-transform: uppercase;
-      font-weight: 750;
-    }
-
-    .detail-stat strong {
-      display: block;
-      margin-top: 4px;
-      font-size: 16px;
-    }
-
-    .unit-count-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--black);
-      color: white;
-      padding: 15px;
-      border-radius: 15px;
-      margin-top: 15px;
-    }
-
-    .quantity-control {
-      display: flex;
-      align-items: center;
-      gap: 13px;
-    }
-
-    .quantity-control button {
-      width: 34px;
-      height: 34px;
-      border: 0;
-      background: var(--yellow);
-      border-radius: 9px;
-      font-size: 18px;
-      font-weight: 850;
-    }
-
-    .quantity-control span {
-      min-width: 22px;
-      text-align: center;
-      font-size: 17px;
-      font-weight: 850;
-    }
-
-    .unit-card {
-      border: 1px solid #dfdfdc;
-      border-radius: 16px;
-      margin-top: 11px;
-      overflow: hidden;
-    }
-
-    .unit-header {
-      padding: 13px 15px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #f7f7f4;
-    }
-
-    .unit-header strong {
-      font-size: 12px;
-    }
-
-    .unit-header span {
-      font-size: 9px;
-      color: #888;
-    }
-
-    .unit-body {
-      padding: 13px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 9px;
-    }
-
-    .mini-info {
-      background: #f8f8f5;
-      padding: 10px;
-      border-radius: 10px;
-    }
-
-    .mini-info span {
-      display: block;
-      font-size: 8px;
-      font-weight: 800;
-      color: #999;
-      text-transform: uppercase;
-    }
-
-    .mini-info strong {
-      display: block;
-      font-size: 11px;
-      margin-top: 4px;
-    }
-
-    .status-pill {
-      display: inline-block;
-      margin-top: 9px;
-      padding: 6px 8px;
-      border-radius: 8px;
-      font-size: 9px;
-      font-weight: 850;
-    }
-
-    .status-ok {
-      background: #e8fff2;
-      color: #087d40;
-    }
-
-    .status-soon {
-      background: #fff8c8;
-      color: #8b7200;
-    }
-
-    .status-late {
-      background: #ffe4e4;
-      color: #a60000;
-    }
-
-    .status-rented {
-      background: #def8e8;
-      color: #078544;
-    }
-
-    /* =========================
-       CALENDAR
-    ========================== */
-
-    .calendar-toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-
-    .calendar-toolbar h3 {
-      text-transform: capitalize;
-      font-size: 20px;
-    }
-
-    .calendar-nav {
-      display: flex;
-      gap: 7px;
-    }
-
-    .calendar-nav button {
-      border: 0;
-      background: #efefec;
-      width: 37px;
-      height: 37px;
-      border-radius: 10px;
-    }
-
-    .calendar-week {
-      display: grid;
-      grid-template-columns: repeat(7,1fr);
-      text-align: center;
-      font-size: 9px;
-      text-transform: uppercase;
-      font-weight: 850;
-      color: #999;
-      margin-bottom: 6px;
-    }
-
-    .calendar-grid {
-      display: grid;
-      grid-template-columns: repeat(7,1fr);
-      border-top: 1px solid #e2e2de;
-      border-left: 1px solid #e2e2de;
-    }
-
-    .calendar-day {
-      min-height: 95px;
-      padding: 7px;
-      border-right: 1px solid #e2e2de;
-      border-bottom: 1px solid #e2e2de;
-      background: white;
-    }
-
-    .calendar-day.empty {
-      background: #fafaf8;
-    }
-
-    .day-number {
-      font-size: 10px;
-      font-weight: 800;
-      color: #888;
-    }
-
-    .calendar-day.today .day-number {
-      width: 24px;
-      height: 24px;
-      border-radius: 100%;
-      display: grid;
-      place-items: center;
-      background: var(--yellow);
-      color: var(--black);
-    }
-
-    .calendar-event {
-      margin-top: 5px;
-      padding: 5px;
-      border-radius: 6px;
-      font-size: 8px;
-      font-weight: 750;
-      background: #fff5a8;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .calendar-event.overdue {
-      background: #ffdada;
-      color: #980000;
-    }
-
-    /* =========================
-       RENT LIST
-    ========================== */
-
-    .rental-list {
-      display: grid;
-      gap: 10px;
-    }
-
-    .rental-row {
-      padding: 15px;
-      background: white;
-      border: 1px solid #e0e0dc;
-      border-radius: 15px;
-      display: grid;
-      grid-template-columns: 1.2fr 1fr 1fr .7fr;
-      gap: 15px;
-      align-items: center;
-    }
-
-    .rental-row strong {
-      font-size: 12px;
-    }
-
-    .rental-row p {
-      font-size: 9px;
-      color: #888;
-      margin-top: 3px;
-    }
-
-    .payment-paid {
-      color: #078544;
-    }
-
-    .payment-pending {
-      color: #b47a00;
-    }
-
-    /* =========================
-       TOAST
-    ========================== */
-
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: 100px;
-      transform: translate(-50%, 20px);
-      background: var(--black);
-      color: white;
-      padding: 11px 17px;
-      border-radius: 12px;
-      font-size: 11px;
-      font-weight: 750;
-      opacity: 0;
-      pointer-events: none;
-      transition: .25s;
-      z-index: 999;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translate(-50%, 0);
-    }
-
-    /* =========================
-       RESPONSIVE
-    ========================== */
-
-    @media (max-width: 950px) {
-      .metric-grid {
-        grid-template-columns: repeat(2,1fr);
-      }
-
-      .dashboard-layout {
-        grid-template-columns: 1fr;
-      }
-
-      .lower-grid {
-        grid-template-columns: 1fr 1fr;
-      }
-
-      .lower-grid > *:last-child {
-        grid-column: 1 / -1;
-      }
-    }
-
-    @media (max-width: 680px) {
-      .topbar {
-        height: 68px;
-        padding: 0 15px;
-      }
-
-      .brand-icon {
-        width: 37px;
-        height: 37px;
-        font-size: 18px;
-      }
-
-      .brand h1 {
-        font-size: 16px;
-      }
-
-      .brand p {
-        display: none;
-      }
-
-      .icon-btn .button-text {
-        display: none;
-      }
-
-      .page {
-        padding: 20px 14px;
-      }
-
-      .page-header {
-        align-items: flex-start;
-      }
-
-      .page-header h2 {
-        font-size: 24px;
-      }
-
-      .metric-grid {
-        gap: 9px;
-      }
-
-      .metric {
-        min-height: 125px;
-        padding: 16px;
-        border-radius: 17px;
-      }
-
-      .metric-value {
-        font-size: 23px;
-      }
-
-      .dashboard-layout,
-      .lower-grid {
-        gap: 10px;
-      }
-
-      .lower-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .lower-grid > *:last-child {
-        grid-column: auto;
-      }
-
-      .panel {
-        padding: 16px;
-        border-radius: 18px;
-      }
-
-      .machine-grid {
-        gap: 10px;
-      }
-
-      .machine-card,
-      .add-machine-card {
-        min-height: 210px;
-        border-radius: 17px;
-      }
-
-      .machine-image-area {
-        height: 155px;
-      }
-
-      .machine-emoji {
-        font-size: 63px;
-      }
-
-      .machine-footer {
-        padding: 11px;
-      }
-
-      .machine-footer h3 {
-        font-size: 12px;
-      }
-
-      .machine-footer p {
-        font-size: 8px;
-      }
-
-      .machine-availability {
-        font-size: 8px;
-      }
-
-      .machine-title-float {
-        opacity: 1;
-        transform: none;
-        font-size: 9px;
-      }
-
-      .machine-detail-top {
-        grid-template-columns: 1fr;
-      }
-
-      .detail-image {
-        min-height: 170px;
-      }
-
-      .form-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .field.full {
-        grid-column: auto;
-      }
-
-      .unit-body {
-        grid-template-columns: 1fr 1fr;
-      }
-
-      .calendar-day {
-        min-height: 64px;
-        padding: 4px;
-      }
-
-      .calendar-event {
-        font-size: 0;
-        width: 9px;
-        height: 9px;
-        padding: 0;
-        border-radius: 100%;
-      }
-
-      .rental-row {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-
-    @media (max-width: 410px) {
-      .machine-grid {
-        grid-template-columns: 1fr 1fr;
-      }
-
-      .machine-image-area {
-        height: 135px;
-      }
-
-      .machine-footer {
-        display: block;
-      }
-
-      .machine-availability {
-        display: inline-block;
-        margin-top: 7px;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapuceero</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  font-family:Arial,sans-serif;
+}
+
+body{
+  background:#f4f0e8;
+  color:#222;
+  min-height:100vh;
+}
+
+button{
+  border:0;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+.app{
+  width:100%;
+  max-width:480px;
+  min-height:100vh;
+  margin:auto;
+  background:#fff;
+  position:relative;
+  overflow:hidden;
+}
+
+.screen{
+  display:none;
+  min-height:100vh;
+  padding:22px;
+  padding-bottom:100px;
+}
+
+.screen.active{
+  display:block;
+}
+
+/* =========================
+   HOME
+========================= */
+
+.home-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:25px;
+}
+
+.logo{
+  font-size:25px;
+  font-weight:900;
+}
+
+.coins{
+  background:#f2d43d;
+  padding:9px 14px;
+  border-radius:20px;
+  font-size:13px;
+}
+
+.character-card{
+  background:#f5ead7;
+  border-radius:28px;
+  padding:20px;
+  text-align:center;
+  position:relative;
+  min-height:360px;
+  overflow:hidden;
+}
+
+.character-title{
+  font-size:13px;
+  opacity:.6;
+  margin-bottom:8px;
+}
+
+.character-name{
+  font-size:24px;
+  font-weight:900;
+  margin-bottom:15px;
+}
+
+.character-display{
+  width:240px;
+  height:250px;
+  margin:auto;
+  position:relative;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.character-display img.base-character{
+  width:220px;
+  height:220px;
+  object-fit:contain;
+}
+
+.character-display img.accessory{
+  position:absolute;
+  width:220px;
+  height:220px;
+  object-fit:contain;
+  pointer-events:none;
+}
+
+.character-display img.sticker{
+  position:absolute;
+  width:70px;
+  height:70px;
+  object-fit:contain;
+  pointer-events:none;
+}
+
+.sticker-1{
+  left:5px;
+  top:55px;
+}
+
+.sticker-2{
+  right:0;
+  top:85px;
+}
+
+.sticker-3{
+  left:20px;
+  bottom:10px;
+}
+
+.sticker-4{
+  right:20px;
+  bottom:5px;
+}
+
+.customize-btn{
+  background:#222;
+  color:white;
+  width:100%;
+  padding:15px;
+  border-radius:15px;
+  margin-top:18px;
+  font-size:15px;
+}
+
+.section-title{
+  font-size:19px;
+  font-weight:900;
+  margin:28px 0 13px;
+}
+
+.menu-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+
+.menu-card{
+  background:#f6f3ec;
+  padding:20px;
+  border-radius:20px;
+  text-align:center;
+  font-size:15px;
+}
+
+.menu-card span{
+  display:block;
+  font-size:32px;
+  margin-bottom:8px;
+}
+
+/* =========================
+   CUSTOMIZER
+========================= */
+
+.back{
+  background:#eee;
+  padding:10px 14px;
+  border-radius:12px;
+  margin-bottom:18px;
+}
+
+.page-title{
+  font-size:28px;
+  font-weight:900;
+  margin-bottom:20px;
+}
+
+.preview{
+  background:#f5ead7;
+  border-radius:25px;
+  height:300px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  overflow:hidden;
+  margin-bottom:22px;
+}
+
+.preview img{
+  width:250px;
+  height:250px;
+  object-fit:contain;
+  position:absolute;
+  pointer-events:none;
+}
+
+.tabs{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  margin-bottom:15px;
+}
+
+.tab{
+  padding:10px 15px;
+  background:#eee;
+  border-radius:20px;
+  white-space:nowrap;
+}
+
+.tab.active{
+  background:#222;
+  color:#fff;
+}
+
+.items{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+
+.item{
+  background:#f5f3ee;
+  border-radius:18px;
+  padding:10px;
+  text-align:center;
+  min-height:105px;
+  border:2px solid transparent;
+}
+
+.item.selected{
+  border-color:#e2c329;
+  background:#fff9d7;
+}
+
+.item img{
+  width:65px;
+  height:65px;
+  object-fit:contain;
+}
+
+.item p{
+  font-size:11px;
+  margin-top:5px;
+}
+
+.save-btn{
+  width:100%;
+  padding:16px;
+  background:#f2d43d;
+  border-radius:16px;
+  margin-top:20px;
+  font-size:15px;
+}
+
+/* =========================
+   STICKERS
+========================= */
+
+.sticker-item img{
+  width:65px;
+  height:65px;
+}
+
+/* =========================
+   BOTTOM NAV
+========================= */
+
+.bottom-nav{
+  position:fixed;
+  bottom:0;
+  left:50%;
+  transform:translateX(-50%);
+  width:100%;
+  max-width:480px;
+  height:75px;
+  background:#fff;
+  border-top:1px solid #ddd;
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+  z-index:50;
+}
+
+.nav-btn{
+  background:none;
+  font-size:11px;
+  color:#888;
+}
+
+.nav-btn span{
+  display:block;
+  font-size:23px;
+  margin-bottom:3px;
+}
+
+.nav-btn.active{
+  color:#222;
+}
+
+/* =========================
+   TOAST
+========================= */
+
+.toast{
+  position:fixed;
+  bottom:90px;
+  left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:#222;
+  color:white;
+  padding:12px 18px;
+  border-radius:14px;
+  opacity:0;
+  pointer-events:none;
+  transition:.25s;
+  z-index:100;
+  font-size:13px;
+}
+
+.toast.show{
+  opacity:1;
+  transform:translateX(-50%) translateY(0);
+}
+</style>
 </head>
 
 <body>
 
 <div class="app">
 
-  <!-- HEADER -->
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-icon">M</div>
-      <div>
-        <h1>RentMach</h1>
-        <p>Control de renta de maquinaria</p>
-      </div>
+<!-- =========================
+     HOME
+========================= -->
+
+<section id="home" class="screen active">
+
+  <div class="home-header">
+    <div class="logo">CHAPUCEERO</div>
+    <div class="coins">🪙 <span id="coins">250</span></div>
+  </div>
+
+  <div class="character-card">
+
+    <div class="character-title">
+      TU CHAPUCEERO
     </div>
 
-    <div class="header-actions">
-      <button class="icon-btn" onclick="openCalendar()" id="calendarHeaderButton">
-        📅
-        <span class="button-text">Mantenimiento</span>
-        <span class="calendar-dot" id="calendarDot"></span>
-      </button>
-    </div>
-  </header>
-
-  <!-- ======================
-       DASHBOARD
-  ======================= -->
-  <main id="dashboardPage" class="page active">
-
-    <div class="page-header">
-      <div>
-        <h2>Dashboard</h2>
-        <p id="dashboardDate">Resumen general de tu negocio.</p>
-      </div>
+    <div class="character-name" id="homeCharacterName">
+      Mi Chapuceero
     </div>
 
-    <section class="metric-grid">
+    <div class="character-display">
 
-      <article class="metric dark">
-        <div class="metric-label">Ingresos del mes</div>
-        <div class="metric-value" id="monthRevenue">$0</div>
-        <div class="metric-sub" id="monthRentals">0 rentas registradas</div>
-      </article>
+      <img
+        id="homeBase"
+        class="base-character"
+        src="chapucero dado.png"
+      >
 
-      <article class="metric yellow">
-        <div class="metric-label">Máquina con mejor ROI</div>
-        <div class="metric-value" id="bestROIName">—</div>
-        <div class="metric-sub" id="bestROIValue">Sin información</div>
-      </article>
+      <img
+        id="homeAccessory"
+        class="accessory"
+        src=""
+        style="display:none"
+      >
 
-      <article class="metric">
-        <div class="metric-label">Ocupación actual</div>
-        <div class="metric-value" id="currentOccupancy">0%</div>
-        <div class="metric-sub" id="occupancyDetail">0 de 0 unidades rentadas</div>
-      </article>
+      <img
+        id="homeSticker1"
+        class="sticker sticker-1"
+        src=""
+        style="display:none"
+      >
 
-      <article class="metric">
-        <div class="metric-label">Por cobrar</div>
-        <div class="metric-value" id="pendingRevenue">$0</div>
-        <div class="metric-sub" id="pendingCount">0 pagos pendientes</div>
-      </article>
+      <img
+        id="homeSticker2"
+        class="sticker sticker-2"
+        src=""
+        style="display:none"
+      >
 
-    </section>
+      <img
+        id="homeSticker3"
+        class="sticker sticker-3"
+        src=""
+        style="display:none"
+      >
 
-    <section class="dashboard-layout">
+      <img
+        id="homeSticker4"
+        class="sticker sticker-4"
+        src=""
+        style="display:none"
+      >
 
-      <div class="panel">
-        <div class="panel-head">
-          <h3>Flujo anual de ingresos</h3>
-          <span class="tag" id="chartYear">2026</span>
-        </div>
-
-        <div class="chart-box">
-          <div class="chart-values">
-            <svg
-              class="chart-svg"
-              id="revenueChart"
-              viewBox="0 0 1000 220"
-              preserveAspectRatio="none">
-            </svg>
-          </div>
-
-          <div class="chart-labels">
-            <span>Ene</span>
-            <span>Feb</span>
-            <span>Mar</span>
-            <span>Abr</span>
-            <span>May</span>
-            <span>Jun</span>
-            <span>Jul</span>
-            <span>Ago</span>
-            <span>Sep</span>
-            <span>Oct</span>
-            <span>Nov</span>
-            <span>Dic</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head">
-          <h3>Máquinas más calientes</h3>
-          <span class="tag">Por ingresos</span>
-        </div>
-
-        <div id="hotMachines"></div>
-      </div>
-
-    </section>
-
-    <section class="lower-grid">
-
-      <div class="panel client-card">
-        <div class="client-big">★</div>
-
-        <div class="metric-label">Mejor cliente</div>
-        <div class="client-name" id="bestClientName">Sin registros</div>
-
-        <div class="client-stats">
-          <div class="client-stat">
-            <strong id="bestClientRevenue">$0</strong>
-            <small>Facturado</small>
-          </div>
-
-          <div class="client-stat">
-            <strong id="bestClientRentals">0</strong>
-            <small>Rentas</small>
-          </div>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head">
-          <h3>Próximos mantenimientos</h3>
-          <button class="tag" onclick="openCalendar()">Ver calendario</button>
-        </div>
-
-        <div id="maintenanceDashboard"></div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head">
-          <h3>Máquinas más frías</h3>
-          <span class="tag">Menor uso</span>
-        </div>
-
-        <div id="coldMachines"></div>
-      </div>
-
-    </section>
-
-  </main>
-
-  <!-- ======================
-       MAQUINARIA
-  ======================= -->
-  <main id="machinesPage" class="page">
-
-    <div class="page-header">
-      <div>
-        <h2>Mi maquinaria</h2>
-        <p>Inventario, rentabilidad, disponibilidad y mantenimiento.</p>
-      </div>
-
-      <button class="btn btn-dark" onclick="openAddMachine()">
-        + Agregar máquina
-      </button>
     </div>
 
-    <div class="machine-grid" id="machineGrid"></div>
+    <button
+      class="customize-btn"
+      onclick="openCustomizer()">
+      ✨ Personalizar personaje
+    </button>
 
-  </main>
+  </div>
 
-  <!-- ======================
-       RENTAS
-  ======================= -->
-  <main id="rentalsPage" class="page">
+  <div class="section-title">
+    ¿Qué quieres hacer?
+  </div>
 
-    <div class="page-header">
-      <div>
-        <h2>Historial de rentas</h2>
-        <p>Registro de movimientos y clientes.</p>
-      </div>
+  <div class="menu-grid">
 
-      <button class="btn btn-primary" onclick="openRentalModal()">
-        + Nueva renta
-      </button>
-    </div>
+    <button class="menu-card">
+      <span>🎲</span>
+      Jugar
+    </button>
 
-    <div class="rental-list" id="rentalHistory"></div>
+    <button
+      class="menu-card"
+      onclick="openCustomizer()">
+      <span>🧢</span>
+      Personaje
+    </button>
 
-  </main>
+    <button class="menu-card">
+      <span>🏆</span>
+      Medallas
+    </button>
 
-</div>
+    <button class="menu-card">
+      <span>🎒</span>
+      Inventario
+    </button>
 
-<!-- BOTTOM NAV -->
+  </div>
+
+</section>
+
+
+<!-- =========================
+     CUSTOMIZER
+========================= -->
+
+<section id="customizer" class="screen">
+
+  <button class="back" onclick="goHome()">
+    ← Regresar
+  </button>
+
+  <div class="page-title">
+    Personaliza tu personaje
+  </div>
+
+  <div class="preview">
+
+    <img
+      id="previewBase"
+      src="chapucero dado.png"
+    >
+
+    <img
+      id="previewAccessory"
+      src=""
+      style="display:none"
+    >
+
+    <img
+      id="previewSticker1"
+      src=""
+      style="display:none"
+    >
+
+    <img
+      id="previewSticker2"
+      src=""
+      style="display:none"
+    >
+
+    <img
+      id="previewSticker3"
+      src=""
+      style="display:none"
+    >
+
+    <img
+      id="previewSticker4"
+      src=""
+      style="display:none"
+    >
+
+  </div>
+
+  <div class="tabs">
+
+    <button
+      class="tab active"
+      onclick="changeCategory('accessories',this)">
+      Accesorios
+    </button>
+
+    <button
+      class="tab"
+      onclick="changeCategory('stickers',this)">
+      Stickers
+    </button>
+
+  </div>
+
+  <div id="items" class="items"></div>
+
+  <button
+    class="save-btn"
+    onclick="saveCharacter()">
+    ✓ Guardar personaje
+  </button>
+
+</section>
+
+
+<!-- =========================
+     NAV
+========================= -->
+
 <nav class="bottom-nav">
 
   <button
     class="nav-btn active"
-    id="dashboardNav"
-    onclick="showPage('dashboard')">
-    <span class="nav-icon">⌂</span>
-    Dashboard
+    onclick="goHome()">
+    <span>🏠</span>
+    Inicio
   </button>
 
   <button
     class="nav-btn"
-    id="machinesNav"
-    onclick="showPage('machines')">
-    <span class="nav-icon">▦</span>
-    Maquinaria
+    onclick="openCustomizer()">
+    <span>🧢</span>
+    Personaje
   </button>
 
-  <button
-    class="rent-main-btn"
-    onclick="openRentalModal()">
-    +
+  <button class="nav-btn">
+    <span>🏆</span>
+    Medallas
   </button>
 
-  <button
-    class="nav-btn"
-    id="rentalsNav"
-    onclick="showPage('rentals')">
-    <span class="nav-icon">↕</span>
-    Rentas
+  <button class="nav-btn">
+    <span>👤</span>
+    Perfil
   </button>
 
 </nav>
 
-<!-- ======================
-     MACHINE MODAL
-======================= -->
-<div class="modal-backdrop" id="machineModal">
-  <div class="modal large">
-
-    <div class="modal-header">
-      <div>
-        <h2>Información de maquinaria</h2>
-        <p>Rentabilidad, unidades y mantenimiento.</p>
-      </div>
-
-      <button
-        class="close-btn"
-        onclick="closeModal('machineModal')">
-        ✕
-      </button>
-    </div>
-
-    <div class="modal-body" id="machineModalBody"></div>
-
-  </div>
 </div>
 
-<!-- ======================
-     ADD MACHINE MODAL
-======================= -->
-<div class="modal-backdrop" id="addMachineModal">
-  <div class="modal">
+<div id="toast" class="toast"></div>
 
-    <div class="modal-header">
-      <div>
-        <h2>Nueva maquinaria</h2>
-        <p>Agrega un nuevo tipo de equipo.</p>
-      </div>
-
-      <button
-        class="close-btn"
-        onclick="closeModal('addMachineModal')">
-        ✕
-      </button>
-    </div>
-
-    <div class="modal-body">
-
-      <div class="form-grid">
-
-        <div class="field">
-          <label>Nombre</label>
-          <input id="newMachineName" placeholder="Ej. Compresor">
-        </div>
-
-        <div class="field">
-          <label>Categoría</label>
-          <input id="newMachineCategory" placeholder="Ej. Construcción">
-        </div>
-
-        <div class="field">
-          <label>Costo de compra</label>
-          <input id="newMachineCost" type="number" placeholder="25000">
-        </div>
-
-        <div class="field">
-          <label>Precio de renta / día</label>
-          <input id="newMachinePrice" type="number" placeholder="800">
-        </div>
-
-        <div class="field">
-          <label>Vida útil estimada (años)</label>
-          <input id="newMachineLife" type="number" value="5">
-        </div>
-
-        <div class="field">
-          <label>Mantenimiento cada</label>
-          <input id="newMachineMaintenance" type="number" value="90">
-        </div>
-
-        <div class="field full">
-          <label>Foto de la maquinaria</label>
-          <input
-            id="newMachineImage"
-            type="file"
-            accept="image/*">
-        </div>
-
-        <div class="field full">
-          <label>Notas</label>
-          <textarea
-            id="newMachineNotes"
-            placeholder="Marca, modelo, observaciones..."></textarea>
-        </div>
-
-      </div>
-
-    </div>
-
-    <div class="modal-footer">
-      <button
-        class="btn btn-light"
-        onclick="closeModal('addMachineModal')">
-        Cancelar
-      </button>
-
-      <button
-        class="btn btn-dark"
-        onclick="saveNewMachine()">
-        Guardar maquinaria
-      </button>
-    </div>
-
-  </div>
-</div>
-
-<!-- ======================
-     RENTAL MODAL
-======================= -->
-<div class="modal-backdrop" id="rentalModal">
-  <div class="modal">
-
-    <div class="modal-header">
-      <div>
-        <h2>Registrar renta</h2>
-        <p>Levanta una nueva operación.</p>
-      </div>
-
-      <button
-        class="close-btn"
-        onclick="closeModal('rentalModal')">
-        ✕
-      </button>
-    </div>
-
-    <div class="modal-body">
-
-      <div class="form-grid">
-
-        <div class="field full">
-          <label>Cliente / empresa</label>
-          <input
-            id="rentalClient"
-            placeholder="Nombre de persona o empresa">
-        </div>
-
-        <div class="field">
-          <label>Maquinaria</label>
-          <select
-            id="rentalMachine"
-            onchange="updateRentalUnits()">
-          </select>
-        </div>
-
-        <div class="field">
-          <label>Unidad</label>
-          <select id="rentalUnit"></select>
-        </div>
-
-        <div class="field">
-          <label>Fecha de inicio</label>
-          <input
-            id="rentalStart"
-            type="date"
-            onchange="calculateRentalTotal()">
-        </div>
-
-        <div class="field">
-          <label>Días de renta</label>
-          <input
-            id="rentalDays"
-            type="number"
-            min="1"
-            value="1"
-            oninput="calculateRentalTotal()">
-        </div>
-
-        <div class="field">
-          <label>Precio por día</label>
-          <input
-            id="rentalDailyPrice"
-            type="number"
-            oninput="calculateRentalTotal()">
-        </div>
-
-        <div class="field">
-          <label>Total</label>
-          <input
-            id="rentalTotal"
-            type="number">
-        </div>
-
-        <div class="field">
-          <label>Estado de pago</label>
-          <select id="rentalPayment">
-            <option value="paid">Pagado</option>
-            <option value="pending">Pendiente</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label>Teléfono / contacto</label>
-          <input
-            id="rentalContact"
-            placeholder="662 000 0000">
-        </div>
-
-        <div class="field full">
-          <label>Notas</label>
-          <textarea
-            id="rentalNotes"
-            placeholder="Dirección, condiciones, observaciones..."></textarea>
-        </div>
-
-      </div>
-
-    </div>
-
-    <div class="modal-footer">
-
-      <button
-        class="btn btn-light"
-        onclick="closeModal('rentalModal')">
-        Cancelar
-      </button>
-
-      <button
-        class="btn btn-dark"
-        onclick="saveRental()">
-        Registrar renta
-      </button>
-
-    </div>
-
-  </div>
-</div>
-
-<!-- ======================
-     CALENDAR MODAL
-======================= -->
-<div class="modal-backdrop" id="calendarModal">
-  <div class="modal large">
-
-    <div class="modal-header">
-      <div>
-        <h2>Calendario de mantenimiento</h2>
-        <p>Control preventivo de toda tu maquinaria.</p>
-      </div>
-
-      <button
-        class="close-btn"
-        onclick="closeModal('calendarModal')">
-        ✕
-      </button>
-    </div>
-
-    <div class="modal-body">
-
-      <div class="calendar-toolbar">
-
-        <div class="calendar-nav">
-          <button onclick="changeCalendarMonth(-1)">‹</button>
-          <button onclick="changeCalendarMonth(1)">›</button>
-        </div>
-
-        <h3 id="calendarTitle"></h3>
-
-        <button
-          class="btn btn-light"
-          onclick="goCalendarToday()">
-          Hoy
-        </button>
-
-      </div>
-
-      <div class="calendar-week">
-        <div>Dom</div>
-        <div>Lun</div>
-        <div>Mar</div>
-        <div>Mié</div>
-        <div>Jue</div>
-        <div>Vie</div>
-        <div>Sáb</div>
-      </div>
-
-      <div
-        class="calendar-grid"
-        id="calendarGrid">
-      </div>
-
-    </div>
-
-  </div>
-</div>
-
-<!-- ======================
-     MAINTENANCE POPUP
-======================= -->
-<div class="modal-backdrop" id="maintenanceModal">
-  <div class="modal" style="max-width:500px">
-
-    <div class="modal-header">
-      <div>
-        <h2>Mantenimiento programado</h2>
-        <p id="maintenanceModalSubtitle"></p>
-      </div>
-
-      <button
-        class="close-btn"
-        onclick="closeModal('maintenanceModal')">
-        ✕
-      </button>
-    </div>
-
-    <div class="modal-body">
-
-      <div style="
-        text-align:center;
-        padding:25px 10px;
-      ">
-
-        <div style="
-          width:70px;
-          height:70px;
-          background:#ffd600;
-          border-radius:20px;
-          display:grid;
-          place-items:center;
-          font-size:31px;
-          margin:0 auto 16px;
-        ">
-          🔧
-        </div>
-
-        <h3 id="maintenanceMachineName"></h3>
-
-        <p style="
-          color:#888;
-          font-size:12px;
-          margin-top:7px;
-          line-height:1.5;
-        ">
-          ¿Se realizó el mantenimiento preventivo programado?
-        </p>
-
-      </div>
-
-      <div
-        id="postponeArea"
-        style="display:none"
-        class="field">
-
-        <label>Aplazar mantenimiento</label>
-
-        <select id="postponeDays">
-          <option value="1">1 día</option>
-          <option value="3">3 días</option>
-          <option value="7" selected>7 días</option>
-          <option value="14">14 días</option>
-          <option value="30">30 días</option>
-        </select>
-
-      </div>
-
-    </div>
-
-    <div class="modal-footer" id="maintenanceButtons">
-
-      <button
-        class="btn btn-light"
-        onclick="showPostpone()">
-        No, aplazar
-      </button>
-
-      <button
-        class="btn btn-primary"
-        onclick="completeMaintenance()">
-        ✓ Sí, realizado
-      </button>
-
-    </div>
-
-  </div>
-</div>
-
-<!-- TOAST -->
-<div class="toast" id="toast"></div>
 
 <script>
 
 /* =========================================================
-   UTILIDADES
+   DATOS
 ========================================================= */
 
-const money = value =>
-  "$" + Number(value || 0).toLocaleString("es-MX", {
-    maximumFractionDigits: 0
-  });
-
-function uid() {
-  return Date.now().toString(36) + Math.random().toString(36).slice(2);
-}
-
-function todayISO() {
-  return new Date().toISOString().split("T")[0];
-}
-
-function addDays(date, days) {
-  const d = new Date(date + "T12:00:00");
-  d.setDate(d.getDate() + Number(days));
-  return d.toISOString().split("T")[0];
-}
-
-function diffDays(date) {
-  const now = new Date();
-  now.setHours(0,0,0,0);
-
-  const target = new Date(date + "T00:00:00");
-
-  return Math.ceil(
-    (target - now) / 86400000
-  );
-}
-
-function formatDate(date) {
-  if (!date) return "—";
-
-  return new Date(date + "T12:00:00")
-    .toLocaleDateString("es-MX", {
-      day: "numeric",
-      month: "short",
-      year: "numeric"
-    });
-}
-
-function showToast(text) {
-  const toast = document.getElementById("toast");
-
-  toast.textContent = text;
-  toast.classList.add("show");
-
-  clearTimeout(window.toastTimer);
-
-  window.toastTimer = setTimeout(() => {
-    toast.classList.remove("show");
-  }, 2300);
-}
-
-function closeModal(id) {
-  document.getElementById(id).classList.remove("open");
-}
-
-/* =========================================================
-   INFORMACIÓN INICIAL
-========================================================= */
-
-const defaultMachines = [
+const accessories = [
 
   {
-    id: "mixer",
-    name: "Revolvedora de cemento",
-    category: "Concreto",
-    emoji: "🏗️",
-    image: "",
-    purchaseCost: 32000,
-    dailyPrice: 850,
-    usefulLife: 7,
-    maintenanceEvery: 90,
-    expenses: 3500,
-    highSeason: "Marzo - Agosto",
-    lowSeason: "Diciembre - Enero",
-    notes: "Revolvedora portátil para obra.",
-    units: [
-      {
-        id: "mixer-01",
-        label: "REV-001",
-        purchaseDate: "2026-01-15",
-        maintenanceDate: "2026-08-18",
-        lastMaintenance: "2026-05-20",
-        maintenanceStatus: "ok",
-        rented: false
-      },
-      {
-        id: "mixer-02",
-        label: "REV-002",
-        purchaseDate: "2026-04-10",
-        maintenanceDate: "2026-09-05",
-        lastMaintenance: "2026-06-07",
-        maintenanceStatus: "ok",
-        rented: false
-      }
-    ]
+    id:"none",
+    name:"Sin accesorio",
+    image:""
   },
 
   {
-    id: "rotary",
-    name: "Rotomartillo",
-    category: "Demolición",
-    emoji: "🔨",
-    image: "",
-    purchaseCost: 11500,
-    dailyPrice: 550,
-    usefulLife: 5,
-    maintenanceEvery: 60,
-    expenses: 1200,
-    highSeason: "Febrero - Octubre",
-    lowSeason: "Diciembre",
-    notes: "Rotomartillo industrial SDS MAX.",
-    units: [
-      {
-        id: "rotary-01",
-        label: "ROT-001",
-        purchaseDate: "2026-02-07",
-        maintenanceDate: "2026-08-14",
-        lastMaintenance: "2026-06-15",
-        maintenanceStatus: "ok",
-        rented: false
-      },
-      {
-        id: "rotary-02",
-        label: "ROT-002",
-        purchaseDate: "2026-05-10",
-        maintenanceDate: "2026-09-02",
-        lastMaintenance: "2026-07-04",
-        maintenanceStatus: "ok",
-        rented: false
-      },
-      {
-        id: "rotary-03",
-        label: "ROT-003",
-        purchaseDate: "2026-06-12",
-        maintenanceDate: "2026-10-01",
-        lastMaintenance: "2026-08-02",
-        maintenanceStatus: "ok",
-        rented: false
-      }
-    ]
-  },
-
-  {
-    id: "power",
-    name: "Fuente de energía portátil",
-    category: "Energía",
-    emoji: "⚡",
-    image: "",
-    purchaseCost: 28500,
-    dailyPrice: 900,
-    usefulLife: 6,
-    maintenanceEvery: 120,
-    expenses: 2900,
-    highSeason: "Mayo - Septiembre",
-    lowSeason: "Enero - Febrero",
-    notes: "Generador / fuente portátil.",
-    units: [
-      {
-        id: "power-01",
-        label: "GEN-001",
-        purchaseDate: "2025-10-20",
-        maintenanceDate: "2026-08-10",
-        lastMaintenance: "2026-04-12",
-        maintenanceStatus: "late",
-        rented: false
-      }
-    ]
-  },
-
-  {
-    id: "compactor",
-    name: "Compactadora",
-    category: "Compactación",
-    emoji: "🚧",
-    image: "",
-    purchaseCost: 39000,
-    dailyPrice: 1100,
-    usefulLife: 7,
-    maintenanceEvery: 90,
-    expenses: 4000,
-    highSeason: "Marzo - Noviembre",
-    lowSeason: "Diciembre - Enero",
-    notes: "Compactadora tipo bailarina.",
-    units: [
-      {
-        id: "compactor-01",
-        label: "COM-001",
-        purchaseDate: "2026-01-10",
-        maintenanceDate: "2026-09-22",
-        lastMaintenance: "2026-06-24",
-        maintenanceStatus: "ok",
-        rented: false
-      }
-    ]
-  },
-
-  {
-    id: "hammer",
-    name: "Martillo demoledor",
-    category: "Demolición",
-    emoji: "⛏️",
-    image: "",
-    purchaseCost: 18500,
-    dailyPrice: 700,
-    usefulLife: 5,
-    maintenanceEvery: 70,
-    expenses: 1700,
-    highSeason: "Marzo - Octubre",
-    lowSeason: "Diciembre",
-    notes: "Equipo para demolición pesada.",
-    units: [
-      {
-        id: "hammer-01",
-        label: "DEM-001",
-        purchaseDate: "2026-03-02",
-        maintenanceDate: "2026-08-25",
-        lastMaintenance: "2026-06-16",
-        maintenanceStatus: "ok",
-        rented: false
-      }
-    ]
-  },
-
-  {
-    id: "vibrator",
-    name: "Vibrador de concreto",
-    category: "Concreto",
-    emoji: "🛠️",
-    image: "",
-    purchaseCost: 14800,
-    dailyPrice: 620,
-    usefulLife: 5,
-    maintenanceEvery: 80,
-    expenses: 1400,
-    highSeason: "Marzo - Septiembre",
-    lowSeason: "Diciembre - Enero",
-    notes: "Vibrador eléctrico para concreto.",
-    units: [
-      {
-        id: "vibrator-01",
-        label: "VIB-001",
-        purchaseDate: "2026-04-17",
-        maintenanceDate: "2026-10-03",
-        lastMaintenance: "2026-07-15",
-        maintenanceStatus: "ok",
-        rented: false
-      }
-    ]
+    id:"helmet",
+    name:"Casco Chapuceero",
+    image:"Casco chapuceero.png"
   }
 
 ];
 
-const demoRentals = [
+const stickers = [
+
   {
-    id: "r1",
-    client: "Constructora del Norte",
-    machineId: "mixer",
-    unitId: "mixer-01",
-    startDate: "2026-01-10",
-    days: 8,
-    dailyPrice: 850,
-    total: 6800,
-    payment: "paid",
-    finished: true
+    id:"none",
+    name:"Sin sticker",
+    image:""
   },
+
   {
-    id: "r2",
-    client: "Obras MG",
-    machineId: "rotary",
-    unitId: "rotary-01",
-    startDate: "2026-03-08",
-    days: 14,
-    dailyPrice: 550,
-    total: 7700,
-    payment: "paid",
-    finished: true
+    id:"sticker1",
+    name:"Sticker 1",
+    image:"sticker1.png"
   },
+
   {
-    id: "r3",
-    client: "Constructora del Norte",
-    machineId: "compactor",
-    unitId: "compactor-01",
-    startDate: "2026-05-03",
-    days: 11,
-    dailyPrice: 1100,
-    total: 12100,
-    payment: "paid",
-    finished: true
+    id:"sticker2",
+    name:"Sticker 2",
+    image:"sticker2.png"
   },
+
   {
-    id: "r4",
-    client: "Arquitectura Rivera",
-    machineId: "power",
-    unitId: "power-01",
-    startDate: "2026-06-12",
-    days: 6,
-    dailyPrice: 900,
-    total: 5400,
-    payment: "paid",
-    finished: true
+    id:"sticker3",
+    name:"Sticker 3",
+    image:"sticker3.png"
   },
+
   {
-    id: "r5",
-    client: "Constructora del Norte",
-    machineId: "mixer",
-    unitId: "mixer-02",
-    startDate: "2026-07-01",
-    days: 12,
-    dailyPrice: 850,
-    total: 10200,
-    payment: "paid",
-    finished: true
+    id:"sticker4",
+    name:"Sticker 4",
+    image:"sticker4.png"
   }
+
 ];
 
+
 /* =========================================================
-   STATE
+   ESTADO
 ========================================================= */
 
-let machines =
-  JSON.parse(localStorage.getItem("rentmach-machines")) ||
-  defaultMachines;
+let character = {
 
-let rentals =
-  JSON.parse(localStorage.getItem("rentmach-rentals")) ||
-  demoRentals;
+  accessory:"none",
 
-let selectedMachineId = null;
+  stickers:[
+    null,
+    null,
+    null,
+    null
+  ]
 
-let selectedMaintenance = null;
+};
 
-let calendarDate = new Date();
 
-function saveData() {
+/* =========================================================
+   STORAGE
+========================================================= */
+
+function loadCharacter(){
+
+  try{
+
+    const saved =
+      localStorage.getItem("chapuceeroCharacter");
+
+    if(saved){
+
+      const data =
+        JSON.parse(saved);
+
+      character = {
+
+        accessory:
+          data.accessory || "none",
+
+        stickers:
+          Array.isArray(data.stickers)
+            ? data.stickers
+            : [null,null,null,null]
+
+      };
+
+    }
+
+  }catch(error){
+
+    console.error(error);
+
+  }
+
+}
+
+
+function saveCharacterData(){
 
   localStorage.setItem(
-    "rentmach-machines",
-    JSON.stringify(machines)
-  );
-
-  localStorage.setItem(
-    "rentmach-rentals",
-    JSON.stringify(rentals)
+    "chapuceeroCharacter",
+    JSON.stringify(character)
   );
 
 }
 
-/* =========================================================
-   PAGES
-========================================================= */
-
-function showPage(page) {
-
-  document.querySelectorAll(".page")
-    .forEach(element =>
-      element.classList.remove("active")
-    );
-
-  document.querySelectorAll(".nav-btn")
-    .forEach(element =>
-      element.classList.remove("active")
-    );
-
-  if (page === "dashboard") {
-    dashboardPage.classList.add("active");
-    dashboardNav.classList.add("active");
-    updateDashboard();
-  }
-
-  if (page === "machines") {
-    machinesPage.classList.add("active");
-    machinesNav.classList.add("active");
-    renderMachines();
-  }
-
-  if (page === "rentals") {
-    rentalsPage.classList.add("active");
-    rentalsNav.classList.add("active");
-    renderRentalHistory();
-  }
-
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
-
-}
 
 /* =========================================================
-   MACHINERY GRID
+   PANTALLAS
 ========================================================= */
 
-function renderMachines() {
-
-  const grid = document.getElementById("machineGrid");
-
-  grid.innerHTML = "";
-
-  machines.forEach(machine => {
-
-    const rentedCount =
-      machine.units.filter(unit => unit.rented).length;
-
-    const available =
-      machine.units.length - rentedCount;
-
-    const card =
-      document.createElement("article");
-
-    card.className = "machine-card";
-
-    const unitCount =
-      Math.min(machine.units.length, 6);
-
-    const zones =
-      machine.units.slice(0,6)
-        .map(unit => `
-          <div class="unit-zone ${unit.rented ? "rented" : ""}">
-            <span class="money">$</span>
-          </div>
-        `).join("");
-
-    const image =
-      machine.image
-        ? `<img src="${machine.image}">`
-        : `<div class="machine-emoji">${machine.emoji || "⚙️"}</div>`;
-
-    card.innerHTML = `
-      <div class="machine-image-area">
-
-        <div class="unit-status-grid count-${unitCount}">
-          ${zones}
-        </div>
-
-        ${image}
-
-        <div class="machine-title-float">
-          ${machine.name}
-        </div>
-
-      </div>
-
-      <div class="machine-footer">
-
-        <div>
-          <h3>${machine.name}</h3>
-          <p>
-            ${machine.units.length} unidad${machine.units.length !== 1 ? "es" : ""}
-          </p>
-        </div>
-
-        <span class="
-          machine-availability
-          ${available === 0 ? "full" : ""}
-        ">
-          ${available === 0
-            ? "Sin disponibilidad"
-            : `${available} disponible${available !== 1 ? "s" : ""}`
-          }
-        </span>
-
-      </div>
-    `;
-
-    card.onclick = () =>
-      openMachine(machine.id);
-
-    grid.appendChild(card);
-
-  });
-
-  const addCard =
-    document.createElement("article");
-
-  addCard.className =
-    "machine-card add-machine-card";
-
-  addCard.innerHTML = `
-    <div>
-      <div class="add-circle">+</div>
-      <strong>Agregar maquinaria</strong>
-      <p>Registra un nuevo tipo de equipo.</p>
-    </div>
-  `;
-
-  addCard.onclick = openAddMachine;
-
-  grid.appendChild(addCard);
-
-}
-
-/* =========================================================
-   MACHINE DETAILS
-========================================================= */
-
-function getMachineRevenue(machineId) {
-  return rentals
-    .filter(r => r.machineId === machineId)
-    .reduce((sum,r) => sum + Number(r.total || 0), 0);
-}
-
-function openMachine(machineId) {
-
-  selectedMachineId = machineId;
-
-  const machine =
-    machines.find(m => m.id === machineId);
-
-  if (!machine) return;
-
-  const revenue =
-    getMachineRevenue(machineId);
-
-  const totalInvestment =
-    Number(machine.purchaseCost || 0) *
-    machine.units.length;
-
-  const roi =
-    totalInvestment > 0
-      ? ((revenue - Number(machine.expenses || 0)) /
-          totalInvestment) * 100
-      : 0;
-
-  const image =
-    machine.image
-      ? `<img src="${machine.image}">`
-      : machine.emoji || "⚙️";
-
-  let unitsHTML = "";
-
-  machine.units.forEach((unit,index) => {
-
-    const days =
-      diffDays(unit.maintenanceDate);
-
-    let maintenanceClass = "status-ok";
-    let maintenanceText =
-      `Mantenimiento en ${days} días`;
-
-    if (days < 0) {
-      maintenanceClass = "status-late";
-      maintenanceText =
-        `Mantenimiento atrasado ${Math.abs(days)} días`;
-    }
-
-    else if (days <= 7) {
-      maintenanceClass = "status-soon";
-      maintenanceText =
-        `Mantenimiento pronto · ${days} días`;
-    }
-
-    if (unit.maintenanceStatus === "completed") {
-      maintenanceText =
-        "Último mantenimiento realizado";
-    }
-
-    unitsHTML += `
-      <div class="unit-card">
-
-        <div class="unit-header">
-          <div>
-            <strong>
-              Unidad ${index + 1} · ${unit.label}
-            </strong>
-            <span style="display:block;margin-top:2px">
-              ID único: ${unit.id}
-            </span>
-          </div>
-
-          <span>
-            ${unit.rented ? "RENTADA" : "DISPONIBLE"}
-          </span>
-        </div>
-
-        <div class="unit-body">
-
-          <div class="mini-info">
-            <span>Compra</span>
-            <strong>${formatDate(unit.purchaseDate)}</strong>
-          </div>
-
-          <div class="mini-info">
-            <span>Próximo mantenimiento</span>
-            <strong>${formatDate(unit.maintenanceDate)}</strong>
-          </div>
-
-          <div class="mini-info">
-            <span>Último mantenimiento</span>
-            <strong>${formatDate(unit.lastMaintenance)}</strong>
-          </div>
-
-        </div>
-
-        <div style="padding:0 13px 13px">
-
-          <span class="status-pill ${maintenanceClass}">
-            ${maintenanceText}
-          </span>
-
-          ${
-            unit.rented
-              ? `<span class="status-pill status-rented">
-                  $ Generando ingresos
-                </span>`
-              : ""
-          }
-
-        </div>
-
-      </div>
-    `;
-
-  });
-
-  document.getElementById("machineModalBody")
-    .innerHTML = `
-
-      <div class="machine-detail-top">
-
-        <div class="detail-image">
-          ${image}
-        </div>
-
-        <div>
-
-          <div class="detail-name">
-            ${machine.name}
-          </div>
-
-          <div class="detail-category">
-            ${machine.category || "Maquinaria"}
-          </div>
-
-          <div class="detail-stats">
-
-            <div class="detail-stat">
-              <span>Ingresos acumulados</span>
-              <strong>${money(revenue)}</strong>
-            </div>
-
-            <div class="detail-stat">
-              <span>ROI registrado</span>
-              <strong>${roi.toFixed(1)}%</strong>
-            </div>
-
-            <div class="detail-stat">
-              <span>Renta por día</span>
-              <strong>${money(machine.dailyPrice)}</strong>
-            </div>
-
-            <div class="detail-stat">
-              <span>Gastos acumulados</span>
-              <strong>${money(machine.expenses)}</strong>
-            </div>
-
-          </div>
-
-          <div class="unit-count-bar">
-
-            <div>
-              <div style="
-                font-size:9px;
-                color:#999;
-                text-transform:uppercase;
-                font-weight:800;
-              ">
-                Cantidad de unidades
-              </div>
-
-              <div style="
-                font-size:11px;
-                margin-top:3px;
-              ">
-                Cada unidad conserva su propio historial
-              </div>
-            </div>
-
-            <div class="quantity-control">
-
-              <button onclick="removeMachineUnit()">
-                −
-              </button>
-
-              <span>
-                ${machine.units.length}
-              </span>
-
-              <button onclick="addMachineUnit()">
-                +
-              </button>
-
-            </div>
-
-          </div>
-
-        </div>
-
-      </div>
-
-      <div class="section-title">
-        Información financiera y operativa
-      </div>
-
-      <div class="form-grid">
-
-        <div class="field">
-          <label>Costo de compra por unidad</label>
-          <input
-            id="editPurchaseCost"
-            type="number"
-            value="${machine.purchaseCost || 0}">
-        </div>
-
-        <div class="field">
-          <label>Precio renta por día</label>
-          <input
-            id="editDailyPrice"
-            type="number"
-            value="${machine.dailyPrice || 0}">
-        </div>
-
-        <div class="field">
-          <label>Vida útil estimada</label>
-          <input
-            id="editUsefulLife"
-            type="number"
-            value="${machine.usefulLife || 0}">
-        </div>
-
-        <div class="field">
-          <label>Mantenimiento cada X días</label>
-          <input
-            id="editMaintenanceEvery"
-            type="number"
-            value="${machine.maintenanceEvery || 90}">
-        </div>
-
-        <div class="field">
-          <label>Gastos acumulados</label>
-          <input
-            id="editExpenses"
-            type="number"
-            value="${machine.expenses || 0}">
-        </div>
-
-        <div class="field">
-          <label>Temporada alta</label>
-          <input
-            id="editHighSeason"
-            value="${machine.highSeason || ""}">
-        </div>
-
-        <div class="field">
-          <label>Temporada baja</label>
-          <input
-            id="editLowSeason"
-            value="${machine.lowSeason || ""}">
-        </div>
-
-      </div>
-
-      <div class="section-title">
-        Unidades individuales
-      </div>
-
-      ${unitsHTML}
-
-      <div class="modal-footer" style="
-        padding-left:0;
-        padding-right:0;
-        padding-bottom:0;
-      ">
-
-        <button
-          class="btn btn-danger"
-          onclick="deleteMachine()">
-          Eliminar maquinaria
-        </button>
-
-        <button
-          class="btn btn-dark"
-          onclick="saveMachineEdits()">
-          Guardar cambios
-        </button>
-
-      </div>
-    `;
+function showScreen(id){
 
   document
-    .getElementById("machineModal")
-    .classList.add("open");
-
-}
-
-function saveMachineEdits() {
-
-  const machine =
-    machines.find(m =>
-      m.id === selectedMachineId
+    .querySelectorAll(".screen")
+    .forEach(screen =>
+      screen.classList.remove("active")
     );
-
-  machine.purchaseCost =
-    Number(editPurchaseCost.value);
-
-  machine.dailyPrice =
-    Number(editDailyPrice.value);
-
-  machine.usefulLife =
-    Number(editUsefulLife.value);
-
-  machine.maintenanceEvery =
-    Number(editMaintenanceEvery.value);
-
-  machine.expenses =
-    Number(editExpenses.value);
-
-  machine.highSeason =
-    editHighSeason.value;
-
-  machine.lowSeason =
-    editLowSeason.value;
-
-  saveData();
-
-  renderMachines();
-  updateDashboard();
-
-  showToast("Cambios guardados");
-
-  openMachine(machine.id);
-
-}
-
-/* =========================================================
-   ADD / REMOVE INDIVIDUAL UNIT
-========================================================= */
-
-function addMachineUnit() {
-
-  const machine =
-    machines.find(m =>
-      m.id === selectedMachineId
-    );
-
-  if (!machine) return;
-
-  const number =
-    machine.units.length + 1;
-
-  const prefix =
-    machine.name
-      .replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/g, "")
-      .substring(0,3)
-      .toUpperCase();
-
-  const purchaseDate =
-    todayISO();
-
-  machine.units.push({
-
-    id:
-      machine.id +
-      "-" +
-      uid(),
-
-    label:
-      prefix +
-      "-" +
-      String(number).padStart(3,"0"),
-
-    purchaseDate,
-
-    lastMaintenance:
-      purchaseDate,
-
-    maintenanceDate:
-      addDays(
-        purchaseDate,
-        machine.maintenanceEvery || 90
-      ),
-
-    maintenanceStatus:
-      "ok",
-
-    rented:
-      false
-
-  });
-
-  saveData();
-
-  renderMachines();
-
-  openMachine(machine.id);
-
-  showToast(
-    `Unidad ${number} agregada`
-  );
-
-}
-
-function removeMachineUnit() {
-
-  const machine =
-    machines.find(m =>
-      m.id === selectedMachineId
-    );
-
-  if (!machine) return;
-
-  if (machine.units.length <= 1) {
-
-    showToast(
-      "La maquinaria debe conservar al menos una unidad"
-    );
-
-    return;
-  }
-
-  const last =
-    machine.units[machine.units.length - 1];
-
-  if (last.rented) {
-
-    showToast(
-      "No puedes eliminar una unidad que está rentada"
-    );
-
-    return;
-  }
-
-  machine.units.pop();
-
-  saveData();
-  renderMachines();
-  openMachine(machine.id);
-
-  showToast("Unidad eliminada");
-
-}
-
-function deleteMachine() {
-
-  const machine =
-    machines.find(m =>
-      m.id === selectedMachineId
-    );
-
-  if (
-    machine.units.some(unit => unit.rented)
-  ) {
-
-    showToast(
-      "No puedes eliminar maquinaria actualmente rentada"
-    );
-
-    return;
-  }
-
-  if (
-    !confirm(
-      `¿Eliminar "${machine.name}" del inventario?`
-    )
-  ) return;
-
-  machines =
-    machines.filter(m =>
-      m.id !== selectedMachineId
-    );
-
-  saveData();
-
-  closeModal("machineModal");
-
-  renderMachines();
-  updateDashboard();
-
-  showToast("Maquinaria eliminada");
-
-}
-
-/* =========================================================
-   ADD MACHINE
-========================================================= */
-
-function openAddMachine() {
-
-  document.getElementById("addMachineModal")
-    .classList.add("open");
-
-}
-
-async function saveNewMachine() {
-
-  const name =
-    newMachineName.value.trim();
-
-  if (!name) {
-
-    showToast(
-      "Escribe el nombre de la maquinaria"
-    );
-
-    return;
-  }
-
-  const file =
-    newMachineImage.files[0];
-
-  let image = "";
-
-  if (file) {
-    image =
-      await fileToBase64(file);
-  }
-
-  const machineId =
-    "machine-" + uid();
-
-  const purchaseDate =
-    todayISO();
-
-  machines.push({
-
-    id: machineId,
-
-    name,
-
-    category:
-      newMachineCategory.value.trim(),
-
-    emoji: "⚙️",
-
-    image,
-
-    purchaseCost:
-      Number(newMachineCost.value || 0),
-
-    dailyPrice:
-      Number(newMachinePrice.value || 0),
-
-    usefulLife:
-      Number(newMachineLife.value || 5),
-
-    maintenanceEvery:
-      Number(newMachineMaintenance.value || 90),
-
-    expenses: 0,
-
-    highSeason: "",
-
-    lowSeason: "",
-
-    notes:
-      newMachineNotes.value,
-
-    units: [
-      {
-        id:
-          machineId + "-01",
-
-        label:
-          name
-            .replace(/[^A-Za-z]/g,"")
-            .substring(0,3)
-            .toUpperCase()
-          + "-001",
-
-        purchaseDate,
-
-        lastMaintenance:
-          purchaseDate,
-
-        maintenanceDate:
-          addDays(
-            purchaseDate,
-            Number(newMachineMaintenance.value || 90)
-          ),
-
-        maintenanceStatus:
-          "ok",
-
-        rented:
-          false
-      }
-    ]
-
-  });
-
-  saveData();
-
-  closeModal("addMachineModal");
-
-  renderMachines();
-  updateDashboard();
-
-  newMachineName.value = "";
-  newMachineCategory.value = "";
-  newMachineCost.value = "";
-  newMachinePrice.value = "";
-  newMachineNotes.value = "";
-  newMachineImage.value = "";
-
-  showToast(
-    "Maquinaria agregada"
-  );
-
-}
-
-function fileToBase64(file) {
-
-  return new Promise((resolve,reject) => {
-
-    const reader =
-      new FileReader();
-
-    reader.onload =
-      () => resolve(reader.result);
-
-    reader.onerror =
-      reject;
-
-    reader.readAsDataURL(file);
-
-  });
-
-}
-
-/* =========================================================
-   RENTALS
-========================================================= */
-
-function openRentalModal() {
-
-  rentalStart.value =
-    todayISO();
-
-  fillRentalMachines();
 
   document
-    .getElementById("rentalModal")
-    .classList.add("open");
+    .getElementById(id)
+    .classList.add("active");
 
 }
 
-function fillRentalMachines() {
 
-  rentalMachine.innerHTML = "";
+function goHome(){
 
-  machines.forEach(machine => {
+  showScreen("home");
 
-    const available =
-      machine.units.filter(u =>
-        !u.rented
-      );
-
-    const option =
-      document.createElement("option");
-
-    option.value =
-      machine.id;
-
-    option.textContent =
-      available.length
-        ? `${machine.name} · ${available.length} disponible(s)`
-        : `${machine.name} · NO DISPONIBLE`;
-
-    option.disabled =
-      available.length === 0;
-
-    rentalMachine.appendChild(option);
-
-  });
-
-  updateRentalUnits();
+  renderHomeCharacter();
 
 }
 
-function updateRentalUnits() {
 
-  const machine =
-    machines.find(m =>
-      m.id === rentalMachine.value
-    );
+function openCustomizer(){
 
-  rentalUnit.innerHTML = "";
+  showScreen("customizer");
 
-  if (!machine) return;
+  renderPreview();
 
-  machine.units.forEach(unit => {
-
-    const option =
-      document.createElement("option");
-
-    option.value =
-      unit.id;
-
-    option.textContent =
-      unit.rented
-        ? `${unit.label} · Rentada`
-        : `${unit.label} · Disponible`;
-
-    option.disabled =
-      unit.rented;
-
-    rentalUnit.appendChild(option);
-
-  });
-
-  rentalDailyPrice.value =
-    machine.dailyPrice || 0;
-
-  calculateRentalTotal();
-
-}
-
-function calculateRentalTotal() {
-
-  const days =
-    Number(rentalDays.value || 0);
-
-  const daily =
-    Number(rentalDailyPrice.value || 0);
-
-  rentalTotal.value =
-    days * daily;
-
-}
-
-function saveRental() {
-
-  const client =
-    rentalClient.value.trim();
-
-  if (!client) {
-
-    showToast(
-      "Escribe el cliente o empresa"
-    );
-
-    return;
-  }
-
-  const machine =
-    machines.find(m =>
-      m.id === rentalMachine.value
-    );
-
-  if (!machine) {
-
-    showToast(
-      "Selecciona una maquinaria disponible"
-    );
-
-    return;
-  }
-
-  const unit =
-    machine.units.find(u =>
-      u.id === rentalUnit.value
-    );
-
-  if (!unit || unit.rented) {
-
-    showToast(
-      "La unidad ya no está disponible"
-    );
-
-    return;
-  }
-
-  const days =
-    Number(rentalDays.value);
-
-  if (days < 1) {
-
-    showToast(
-      "La renta debe ser de al menos un día"
-    );
-
-    return;
-  }
-
-  unit.rented = true;
-
-  rentals.push({
-
-    id: "rent-" + uid(),
-
-    client,
-
-    contact:
-      rentalContact.value,
-
-    machineId:
-      machine.id,
-
-    unitId:
-      unit.id,
-
-    startDate:
-      rentalStart.value,
-
-    days,
-
-    dailyPrice:
-      Number(rentalDailyPrice.value),
-
-    total:
-      Number(rentalTotal.value),
-
-    payment:
-      rentalPayment.value,
-
-    notes:
-      rentalNotes.value,
-
-    finished:
-      false
-
-  });
-
-  saveData();
-
-  closeModal("rentalModal");
-
-  rentalClient.value = "";
-  rentalContact.value = "";
-  rentalNotes.value = "";
-
-  renderMachines();
-  renderRentalHistory();
-  updateDashboard();
-
-  showToast(
-    `${machine.name} rentada correctamente`
+  changeCategory(
+    "accessories",
+    document.querySelector(".tab")
   );
 
 }
 
+
 /* =========================================================
-   RENTAL HISTORY
+   CATEGORÍAS
 ========================================================= */
 
-function renderRentalHistory() {
+function changeCategory(category,button){
+
+  document
+    .querySelectorAll(".tab")
+    .forEach(tab =>
+      tab.classList.remove("active")
+    );
+
+  if(button)
+    button.classList.add("active");
+
+  if(category === "accessories")
+    renderAccessories();
+
+  if(category === "stickers")
+    renderStickers();
+
+}
+
+
+/* =========================================================
+   ACCESORIOS
+========================================================= */
+
+function renderAccessories(){
 
   const container =
-    document.getElementById("rentalHistory");
-
-  if (!rentals.length) {
-
-    container.innerHTML = `
-      <div class="panel">
-        Todavía no existen rentas registradas.
-      </div>
-    `;
-
-    return;
-  }
+    document.getElementById("items");
 
   container.innerHTML =
-    [...rentals]
-      .reverse()
-      .map(rental => {
+    accessories.map(item => {
 
-        const machine =
-          machines.find(m =>
-            m.id === rental.machineId
-          );
-
-        const unit =
-          machine?.units.find(u =>
-            u.id === rental.unitId
-          );
-
-        return `
-          <div class="rental-row">
-
-            <div>
-              <strong>${rental.client}</strong>
-              <p>
-                ${machine?.name || "Maquinaria eliminada"}
-                ·
-                ${unit?.label || rental.unitId}
-              </p>
-            </div>
-
-            <div>
-              <strong>
-                ${formatDate(rental.startDate)}
-              </strong>
-              <p>
-                ${rental.days} día${rental.days != 1 ? "s" : ""}
-              </p>
-            </div>
-
-            <div>
-              <strong>
-                ${money(rental.total)}
-              </strong>
-
-              <p class="
-                ${rental.payment === "paid"
-                  ? "payment-paid"
-                  : "payment-pending"
-                }
-              ">
-                ${rental.payment === "paid"
-                  ? "✓ Pagado"
-                  : "● Pendiente"
-                }
-              </p>
-            </div>
-
-            <div>
-              ${
-                rental.finished
-                  ? `<span class="tag">Finalizada</span>`
-                  : `
-                    <button
-                      class="btn btn-light"
-                      onclick="finishRental('${rental.id}')">
-                      Devolver
-                    </button>
-                  `
-              }
-            </div>
-
-          </div>
-        `;
-
-      }).join("");
-
-}
-
-function finishRental(rentalId) {
-
-  const rental =
-    rentals.find(r =>
-      r.id === rentalId
-    );
-
-  if (!rental) return;
-
-  const machine =
-    machines.find(m =>
-      m.id === rental.machineId
-    );
-
-  const unit =
-    machine?.units.find(u =>
-      u.id === rental.unitId
-    );
-
-  if (unit) {
-    unit.rented = false;
-  }
-
-  rental.finished = true;
-
-  saveData();
-
-  renderRentalHistory();
-  renderMachines();
-  updateDashboard();
-
-  showToast(
-    "Maquinaria marcada como devuelta"
-  );
-
-}
-
-/* =========================================================
-   DASHBOARD
-========================================================= */
-
-function updateDashboard() {
-
-  const now =
-    new Date();
-
-  dashboardDate.textContent =
-    now.toLocaleDateString(
-      "es-MX",
-      {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric"
-      }
-    );
-
-  chartYear.textContent =
-    now.getFullYear();
-
-  /* MES ACTUAL */
-
-  const monthRentalsArray =
-    rentals.filter(r => {
-
-      const date =
-        new Date(
-          r.startDate + "T12:00:00"
-        );
-
-      return (
-        date.getMonth() === now.getMonth() &&
-        date.getFullYear() === now.getFullYear()
-      );
-
-    });
-
-  const monthRevenueValue =
-    monthRentalsArray
-      .reduce(
-        (sum,r) =>
-          sum + Number(r.total || 0),
-        0
-      );
-
-  monthRevenue.textContent =
-    money(monthRevenueValue);
-
-  monthRentals.textContent =
-    `${monthRentalsArray.length} renta${
-      monthRentalsArray.length !== 1 ? "s" : ""
-    } registrada${
-      monthRentalsArray.length !== 1 ? "s" : ""
-    }`;
-
-  /* PENDIENTES */
-
-  const pending =
-    rentals.filter(r =>
-      r.payment === "pending"
-    );
-
-  pendingRevenue.textContent =
-    money(
-      pending.reduce(
-        (sum,r) =>
-          sum + Number(r.total || 0),
-        0
-      )
-    );
-
-  pendingCount.textContent =
-    `${pending.length} pago${
-      pending.length !== 1 ? "s" : ""
-    } pendiente${
-      pending.length !== 1 ? "s" : ""
-    }`;
-
-  /* OCUPACIÓN */
-
-  const allUnits =
-    machines.flatMap(m =>
-      m.units
-    );
-
-  const rentedUnits =
-    allUnits.filter(u =>
-      u.rented
-    );
-
-  const occupancy =
-    allUnits.length
-      ? (
-        rentedUnits.length /
-        allUnits.length
-      ) * 100
-      : 0;
-
-  currentOccupancy.textContent =
-    occupancy.toFixed(0) + "%";
-
-  occupancyDetail.textContent =
-    `${rentedUnits.length} de ${allUnits.length} unidades rentadas`;
-
-  /* ROI */
-
-  const roiList =
-    machines.map(machine => {
-
-      const revenue =
-        getMachineRevenue(machine.id);
-
-      const investment =
-        machine.purchaseCost *
-        machine.units.length;
-
-      const roi =
-        investment
-          ? (
-            (
-              revenue -
-              Number(machine.expenses || 0)
-            ) /
-            investment
-          ) * 100
-          : 0;
-
-      return {
-        machine,
-        roi,
-        revenue
-      };
-
-    }).sort(
-      (a,b) => b.roi - a.roi
-    );
-
-  if (roiList.length) {
-
-    bestROIName.textContent =
-      roiList[0].machine.name;
-
-    bestROIValue.textContent =
-      `${roiList[0].roi.toFixed(1)}% de retorno registrado`;
-
-  }
-
-  /* CLIENTES */
-
-  const clients = {};
-
-  rentals.forEach(r => {
-
-    if (!clients[r.client]) {
-
-      clients[r.client] = {
-        revenue: 0,
-        rentals: 0
-      };
-
-    }
-
-    clients[r.client].revenue +=
-      Number(r.total || 0);
-
-    clients[r.client].rentals++;
-
-  });
-
-  const clientRanking =
-    Object.entries(clients)
-      .sort(
-        (a,b) =>
-          b[1].revenue -
-          a[1].revenue
-      );
-
-  if (clientRanking.length) {
-
-    const [name,data] =
-      clientRanking[0];
-
-    bestClientName.textContent =
-      name;
-
-    bestClientRevenue.textContent =
-      money(data.revenue);
-
-    bestClientRentals.textContent =
-      data.rentals;
-
-  }
-
-  else {
-
-    bestClientName.textContent =
-      "Sin registros";
-
-    bestClientRevenue.textContent =
-      "$0";
-
-    bestClientRentals.textContent =
-      "0";
-
-  }
-
-  renderRevenueChart();
-
-  renderMachineRanking(
-    "hotMachines",
-    true
-  );
-
-  renderMachineRanking(
-    "coldMachines",
-    false
-  );
-
-  renderMaintenanceDashboard();
-
-  updateMaintenanceNotification();
-
-}
-
-/* =========================================================
-   REVENUE GRAPH
-========================================================= */
-
-function renderRevenueChart() {
-
-  const year =
-    new Date().getFullYear();
-
-  const monthly =
-    Array(12).fill(0);
-
-  rentals.forEach(r => {
-
-    const date =
-      new Date(
-        r.startDate + "T12:00:00"
-      );
-
-    if (
-      date.getFullYear() === year
-    ) {
-
-      monthly[date.getMonth()] +=
-        Number(r.total || 0);
-
-    }
-
-  });
-
-  const max =
-    Math.max(
-      ...monthly,
-      1000
-    );
-
-  const width =
-    1000;
-
-  const height =
-    210;
-
-  const points =
-    monthly.map((value,index) => {
-
-      const x =
-        (index / 11) * width;
-
-      const y =
-        height -
-        (value / max) *
-        (height - 25);
-
-      return {
-        x,
-        y,
-        value
-      };
-
-    });
-
-  const polyline =
-    points
-      .map(p =>
-        `${p.x},${p.y}`
-      )
-      .join(" ");
-
-  const area =
-    `0,${height} ` +
-    polyline +
-    ` ${width},${height}`;
-
-  revenueChart.innerHTML = `
-
-    <defs>
-      <linearGradient
-        id="chartGradient"
-        x1="0"
-        y1="0"
-        x2="0"
-        y2="1">
-
-        <stop
-          offset="0%"
-          stop-color="#ffd600"
-          stop-opacity=".45"/>
-
-        <stop
-          offset="100%"
-          stop-color="#ffd600"
-          stop-opacity=".02"/>
-
-      </linearGradient>
-    </defs>
-
-    <polygon
-      points="${area}"
-      fill="url(#chartGradient)">
-    </polygon>
-
-    <polyline
-      points="${polyline}"
-      fill="none"
-      stroke="#111111"
-      stroke-width="7"
-      stroke-linecap="round"
-      stroke-linejoin="round">
-    </polyline>
-
-    ${points.map(p => `
-      <circle
-        cx="${p.x}"
-        cy="${p.y}"
-        r="8"
-        fill="#ffd600"
-        stroke="#111111"
-        stroke-width="5">
-      </circle>
-    `).join("")}
-  `;
-
-}
-
-/* =========================================================
-   HOT / COLD MACHINES
-========================================================= */
-
-function renderMachineRanking(
-  containerId,
-  hottest
-) {
-
-  let data =
-    machines.map(machine => {
-
-      const machineRentals =
-        rentals.filter(r =>
-          r.machineId === machine.id
-        );
-
-      return {
-        machine,
-        revenue:
-          machineRentals.reduce(
-            (sum,r) =>
-              sum + Number(r.total || 0),
-            0
-          ),
-        count:
-          machineRentals.length
-      };
-
-    });
-
-  data.sort(
-    (a,b) =>
-      hottest
-        ? b.revenue - a.revenue
-        : a.revenue - b.revenue
-  );
-
-  data =
-    data.slice(0,3);
-
-  const container =
-    document.getElementById(containerId);
-
-  container.innerHTML =
-    data.map((item,index) => `
-
-      <div class="ranking-row">
-
-        <div class="rank-info">
-
-          <div class="rank-number">
-            ${index + 1}
-          </div>
-
-          <div class="rank-icon">
-            ${item.machine.emoji || "⚙️"}
-          </div>
-
-          <div>
-            <div class="rank-name">
-              ${item.machine.name}
-            </div>
-
-            <div class="rank-sub">
-              ${item.count} renta${
-                item.count !== 1 ? "s" : ""
-              }
-            </div>
-          </div>
-
-        </div>
-
-        <div class="rank-value">
-          ${money(item.revenue)}
-          <small>
-            acumulado
-          </small>
-        </div>
-
-      </div>
-
-    `).join("");
-
-}
-
-/* =========================================================
-   MAINTENANCE DASHBOARD
-========================================================= */
-
-function getMaintenanceEvents() {
-
-  const events = [];
-
-  machines.forEach(machine => {
-
-    machine.units.forEach(unit => {
-
-      events.push({
-        machine,
-        unit,
-        date:
-          unit.maintenanceDate,
-        days:
-          diffDays(
-            unit.maintenanceDate
-          )
-      });
-
-    });
-
-  });
-
-  return events.sort(
-    (a,b) =>
-      new Date(a.date) -
-      new Date(b.date)
-  );
-
-}
-
-function renderMaintenanceDashboard() {
-
-  const events =
-    getMaintenanceEvents()
-      .slice(0,5);
-
-  const container =
-    maintenanceDashboard;
-
-  if (!events.length) {
-
-    container.innerHTML =
-      `<p style="color:#999;font-size:11px">
-        Sin mantenimientos programados.
-      </p>`;
-
-    return;
-  }
-
-  container.innerHTML =
-    events.map(event => {
-
-      let text;
-
-      if (event.days < 0) {
-        text =
-          `${Math.abs(event.days)} días atrasado`;
-      }
-
-      else if (event.days === 0) {
-        text = "Hoy";
-      }
-
-      else {
-        text =
-          `En ${event.days} días`;
-      }
+      const selected =
+        character.accessory === item.id;
 
       return `
-        <div
-          class="maintenance-item"
-          onclick="
-            openMaintenance(
-              '${event.machine.id}',
-              '${event.unit.id}'
-            )
-          "
-          style="cursor:pointer">
 
-          <div class="maint-icon">
-            ${event.machine.emoji || "⚙️"}
-          </div>
+        <button
+          class="item ${selected ? "selected" : ""}"
+          onclick="selectAccessory('${item.id}')">
 
-          <div class="maint-content">
+          ${
+            item.image
+            ?
+            `<img src="${item.image}">`
+            :
+            `<div style="
+              width:65px;
+              height:65px;
+              display:flex;
+              align-items:center;
+              justify-content:center;
+              font-size:30px;">
+              👤
+            </div>`
+          }
 
-            <strong>
-              ${event.machine.name}
-            </strong>
+          <p>${item.name}</p>
 
-            <p>
-              ${event.unit.label}
-              ·
-              ${formatDate(event.date)}
-            </p>
+        </button>
 
-          </div>
-
-          <span class="
-            maint-days
-            ${event.days < 0 ? "overdue" : ""}
-          ">
-            ${text}
-          </span>
-
-        </div>
       `;
 
     }).join("");
 
 }
 
+
+function selectAccessory(id){
+
+  character.accessory = id;
+
+  renderAccessories();
+
+  renderPreview();
+
+}
+
+
 /* =========================================================
-   MAINTENANCE CALENDAR
+   STICKERS
 ========================================================= */
 
-function openCalendar() {
+function renderStickers(){
 
-  calendarDate =
-    new Date();
+  const container =
+    document.getElementById("items");
 
-  renderCalendar();
+  container.innerHTML =
+    stickers.map(item => {
 
-  document
-    .getElementById("calendarModal")
-    .classList.add("open");
+      const selected =
+        character.stickers.includes(item.id);
+
+      return `
+
+        <button
+          class="item sticker-item ${selected ? "selected" : ""}"
+          onclick="selectSticker('${item.id}')">
+
+          ${
+            item.image
+            ?
+            `<img src="${item.image}">`
+            :
+            `<div style="
+              width:65px;
+              height:65px;
+              display:flex;
+              align-items:center;
+              justify-content:center;
+              font-size:30px;">
+              🚫
+            </div>`
+          }
+
+          <p>${item.name}</p>
+
+        </button>
+
+      `;
+
+    }).join("");
 
 }
 
-function goCalendarToday() {
 
-  calendarDate =
-    new Date();
+function selectSticker(id){
 
-  renderCalendar();
+  if(id === "none"){
 
-}
+    character.stickers =
+      [null,null,null,null];
 
-function changeCalendarMonth(amount) {
+  }else{
 
-  calendarDate.setMonth(
-    calendarDate.getMonth() +
-    amount
-  );
+    const existing =
+      character.stickers.indexOf(id);
 
-  renderCalendar();
+    if(existing !== -1){
 
-}
+      character.stickers[existing] = null;
 
-function renderCalendar() {
+    }else{
 
-  const year =
-    calendarDate.getFullYear();
+      const empty =
+        character.stickers.indexOf(null);
 
-  const month =
-    calendarDate.getMonth();
+      if(empty !== -1){
 
-  calendarTitle.textContent =
-    new Date(
-      year,
-      month,
-      1
-    ).toLocaleDateString(
-      "es-MX",
-      {
-        month: "long",
-        year: "numeric"
+        character.stickers[empty] = id;
+
+      }else{
+
+        showToast(
+          "Máximo 4 stickers"
+        );
+
+        return;
+
       }
-    );
 
-  calendarGrid.innerHTML = "";
-
-  const firstDay =
-    new Date(
-      year,
-      month,
-      1
-    ).getDay();
-
-  const daysInMonth =
-    new Date(
-      year,
-      month + 1,
-      0
-    ).getDate();
-
-  for (
-    let i = 0;
-    i < firstDay;
-    i++
-  ) {
-
-    calendarGrid.innerHTML +=
-      `<div class="calendar-day empty"></div>`;
+    }
 
   }
 
-  const events =
-    getMaintenanceEvents();
+  renderStickers();
 
-  for (
-    let day = 1;
-    day <= daysInMonth;
-    day++
-  ) {
-
-    const date =
-      new Date(
-        year,
-        month,
-        day
-      );
-
-    const iso =
-      [
-        year,
-        String(month + 1).padStart(2,"0"),
-        String(day).padStart(2,"0")
-      ].join("-");
-
-    const today =
-      todayISO() === iso;
-
-    const eventsToday =
-      events.filter(e =>
-        e.date === iso
-      );
-
-    calendarGrid.innerHTML += `
-
-      <div class="
-        calendar-day
-        ${today ? "today" : ""}
-      ">
-
-        <div class="day-number">
-          ${day}
-        </div>
-
-        ${eventsToday.map(event => `
-
-          <div
-            class="
-              calendar-event
-              ${event.days < 0
-                ? "overdue"
-                : ""
-              }
-            "
-            title="
-              ${event.machine.name}
-              ·
-              ${event.unit.label}
-            "
-            onclick="
-              openMaintenance(
-                '${event.machine.id}',
-                '${event.unit.id}'
-              )
-            "
-          >
-            ${event.machine.emoji || "⚙️"}
-            ${event.machine.name}
-          </div>
-
-        `).join("")}
-
-      </div>
-    `;
-
-  }
+  renderPreview();
 
 }
+
 
 /* =========================================================
-   MAINTENANCE ACTION
+   PREVIEW
 ========================================================= */
 
-function openMaintenance(
-  machineId,
-  unitId
-) {
+function renderPreview(){
 
-  const machine =
-    machines.find(m =>
-      m.id === machineId
+  const accessory =
+    accessories.find(
+      a => a.id === character.accessory
     );
 
-  const unit =
-    machine?.units.find(u =>
-      u.id === unitId
-    );
-
-  if (!unit) return;
-
-  selectedMaintenance = {
-    machineId,
-    unitId
-  };
-
-  maintenanceMachineName.textContent =
-    `${machine.name} · ${unit.label}`;
-
-  maintenanceModalSubtitle.textContent =
-    `Programado para ${formatDate(unit.maintenanceDate)}`;
-
-  postponeArea.style.display =
-    "none";
-
-  maintenanceButtons.innerHTML = `
-
-    <button
-      class="btn btn-light"
-      onclick="showPostpone()">
-      No, aplazar
-    </button>
-
-    <button
-      class="btn btn-primary"
-      onclick="completeMaintenance()">
-      ✓ Sí, realizado
-    </button>
-  `;
-
-  document
-    .getElementById("maintenanceModal")
-    .classList.add("open");
-
-}
-
-function showPostpone() {
-
-  postponeArea.style.display =
-    "flex";
-
-  maintenanceButtons.innerHTML = `
-
-    <button
-      class="btn btn-light"
-      onclick="
-        closeModal('maintenanceModal')
-      ">
-      Cancelar
-    </button>
-
-    <button
-      class="btn btn-dark"
-      onclick="postponeMaintenance()">
-      Confirmar aplazamiento
-    </button>
-  `;
-
-}
-
-function completeMaintenance() {
-
-  if (!selectedMaintenance) return;
-
-  const machine =
-    machines.find(m =>
-      m.id ===
-      selectedMaintenance.machineId
-    );
-
-  const unit =
-    machine.units.find(u =>
-      u.id ===
-      selectedMaintenance.unitId
-    );
-
-  const completed =
-    todayISO();
-
-  unit.lastMaintenance =
-    completed;
-
-  unit.maintenanceDate =
-    addDays(
-      completed,
-      machine.maintenanceEvery || 90
-    );
-
-  unit.maintenanceStatus =
-    "completed";
-
-  saveData();
-
-  closeModal(
-    "maintenanceModal"
-  );
-
-  renderCalendar();
-  renderMachines();
-  updateDashboard();
-
-  showToast(
-    "✓ Mantenimiento registrado"
-  );
-
-}
-
-function postponeMaintenance() {
-
-  if (!selectedMaintenance) return;
-
-  const machine =
-    machines.find(m =>
-      m.id ===
-      selectedMaintenance.machineId
-    );
-
-  const unit =
-    machine.units.find(u =>
-      u.id ===
-      selectedMaintenance.unitId
-    );
-
-  const days =
-    Number(
-      postponeDays.value
-    );
-
-  unit.maintenanceDate =
-    addDays(
-      unit.maintenanceDate,
-      days
-    );
-
-  unit.maintenanceStatus =
-    "late";
-
-  saveData();
-
-  closeModal(
-    "maintenanceModal"
-  );
-
-  renderCalendar();
-  updateDashboard();
-
-  showToast(
-    `Mantenimiento aplazado ${days} días`
-  );
-
-}
-
-function updateMaintenanceNotification() {
-
-  const urgent =
-    getMaintenanceEvents()
-      .filter(e =>
-        e.days <= 7
-      );
-
-  const dot =
+  const accessoryImage =
     document.getElementById(
-      "calendarDot"
+      "previewAccessory"
     );
 
-  dot.style.display =
-    urgent.length
-      ? "block"
-      : "none";
+  if(accessory && accessory.image){
 
-  calendarHeaderButton
-    .classList.toggle(
-      "calendar-warning",
-      urgent.length > 0
-    );
+    accessoryImage.src =
+      accessory.image;
+
+    accessoryImage.style.display =
+      "block";
+
+  }else{
+
+    accessoryImage.src = "";
+
+    accessoryImage.style.display =
+      "none";
+
+  }
+
+
+  for(let i=0;i<4;i++){
+
+    const image =
+      document.getElementById(
+        "previewSticker" + (i+1)
+      );
+
+    const stickerId =
+      character.stickers[i];
+
+    const sticker =
+      stickers.find(
+        s => s.id === stickerId
+      );
+
+    if(sticker && sticker.image){
+
+      image.src =
+        sticker.image;
+
+      image.style.display =
+        "block";
+
+    }else{
+
+      image.src = "";
+
+      image.style.display =
+        "none";
+
+    }
+
+  }
 
 }
 
+
 /* =========================================================
-   AUTO MAINTENANCE POPUP
+   HOME CHARACTER
 ========================================================= */
 
-function checkMaintenanceDueToday() {
+function renderHomeCharacter(){
 
-  const due =
-    getMaintenanceEvents()
-      .find(e =>
-        e.days <= 0
+  const accessory =
+    accessories.find(
+      a => a.id === character.accessory
+    );
+
+  const accessoryImage =
+    document.getElementById(
+      "homeAccessory"
+    );
+
+  if(accessory && accessory.image){
+
+    accessoryImage.src =
+      accessory.image;
+
+    accessoryImage.style.display =
+      "block";
+
+  }else{
+
+    accessoryImage.src = "";
+
+    accessoryImage.style.display =
+      "none";
+
+  }
+
+
+  for(let i=0;i<4;i++){
+
+    const image =
+      document.getElementById(
+        "homeSticker" + (i+1)
       );
 
-  if (!due) return;
+    const stickerId =
+      character.stickers[i];
 
-  const notificationKey =
-    `maintenance-popup-${todayISO()}-${due.unit.id}`;
+    const sticker =
+      stickers.find(
+        s => s.id === stickerId
+      );
 
-  if (
-    sessionStorage.getItem(
-      notificationKey
-    )
-  ) return;
+    if(sticker && sticker.image){
 
-  sessionStorage.setItem(
-    notificationKey,
-    "shown"
+      image.src =
+        sticker.image;
+
+      image.style.display =
+        "block";
+
+    }else{
+
+      image.src = "";
+
+      image.style.display =
+        "none";
+
+    }
+
+  }
+
+}
+
+
+/* =========================================================
+   GUARDAR
+========================================================= */
+
+function saveCharacter(){
+
+  saveCharacterData();
+
+  renderHomeCharacter();
+
+  showToast(
+    "¡Personaje guardado!"
   );
 
   setTimeout(() => {
 
-    openMaintenance(
-      due.machine.id,
-      due.unit.id
-    );
+    goHome();
 
-  }, 600);
+  },500);
 
 }
 
-/* =========================================================
-   CLICK OUTSIDE MODAL
-========================================================= */
-
-document
-  .querySelectorAll(
-    ".modal-backdrop"
-  )
-  .forEach(backdrop => {
-
-    backdrop.addEventListener(
-      "click",
-      event => {
-
-        if (
-          event.target ===
-          backdrop
-        ) {
-
-          backdrop.classList
-            .remove("open");
-
-        }
-
-      }
-    );
-
-  });
 
 /* =========================================================
-   INITIALIZE
+   TOAST
 ========================================================= */
 
-function initialize() {
+function showToast(text){
 
-  renderMachines();
+  const toast =
+    document.getElementById("toast");
 
-  renderRentalHistory();
+  toast.textContent =
+    text;
 
-  updateDashboard();
+  toast.classList.add("show");
 
-  checkMaintenanceDueToday();
+  clearTimeout(
+    window.toastTimeout
+  );
+
+  window.toastTimeout =
+    setTimeout(() => {
+
+      toast.classList.remove("show");
+
+    },2200);
 
 }
 
-initialize();
+
+/* =========================================================
+   INICIO
+========================================================= */
+
+loadCharacter();
+
+renderHomeCharacter();
 
 </script>
 
