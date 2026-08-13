@@ -261,16 +261,39 @@
       color: #514a00;
     }
 
+    .metric-trend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .metric-sparkline {
+      flex: 1;
+      height: 34px;
+      min-width: 0;
+      overflow: visible;
+    }
+
     .trend {
-      position: absolute;
-      right: 16px;
-      bottom: 15px;
       background: #eafff3;
       color: #078540;
       border-radius: 20px;
       padding: 5px 8px;
       font-size: 10px;
       font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .trend.negative {
+      background: #3a2323;
+      color: #ff8a8a;
+    }
+
+    .trend.neutral {
+      background: #2a2a2a;
+      color: #aaa;
     }
 
     .dashboard-layout {
@@ -1669,6 +1692,16 @@
         <div class="metric-label">Ingresos del mes</div>
         <div class="metric-value" id="monthRevenue">$0</div>
         <div class="metric-sub" id="monthRentals">0 rentas registradas</div>
+
+        <div class="metric-trend-row">
+          <svg
+            class="metric-sparkline"
+            id="revenueSparkline"
+            viewBox="0 0 160 40"
+            preserveAspectRatio="none">
+          </svg>
+          <span class="trend" id="revenueTrendBadge">—</span>
+        </div>
       </article>
 
       <article class="metric yellow">
@@ -4140,6 +4173,7 @@ function updateDashboard() {
   }
 
   renderRevenueChart();
+  renderRevenueSparkline();
 
   renderMachineRanking(
     "hotMachines",
@@ -4160,6 +4194,179 @@ function updateDashboard() {
 /* =========================================================
    REVENUE GRAPH
 ========================================================= */
+
+function getMonthRevenue(year, month) {
+
+  return rentals
+    .filter(r => {
+
+      const date =
+        new Date(r.startDate + "T12:00:00");
+
+      return (
+        date.getFullYear() === year &&
+        date.getMonth() === month
+      );
+
+    })
+    .reduce(
+      (sum,r) => sum + Number(r.total || 0),
+      0
+    );
+
+}
+
+function getLastMonthsRevenue(count) {
+
+  const now = new Date();
+  const months = [];
+
+  for (let i = count - 1; i >= 0; i--) {
+
+    const d =
+      new Date(now.getFullYear(), now.getMonth() - i, 1);
+
+    months.push({
+      date: d,
+      total: getMonthRevenue(d.getFullYear(), d.getMonth())
+    });
+
+  }
+
+  return months;
+
+}
+
+function renderRevenueSparkline() {
+
+  const svg =
+    document.getElementById("revenueSparkline");
+
+  const badge =
+    document.getElementById("revenueTrendBadge");
+
+  if (!svg) return;
+
+  const months =
+    getLastMonthsRevenue(6);
+
+  const values =
+    months.map(m => m.total);
+
+  const max =
+    Math.max(...values, 1);
+
+  const min =
+    Math.min(...values, 0);
+
+  const range =
+    (max - min) || 1;
+
+  const width = 160;
+  const height = 40;
+
+  const points =
+    values.map((value,index) => {
+
+      const x =
+        values.length > 1
+          ? (index / (values.length - 1)) * width
+          : width;
+
+      const y =
+        height -
+        ((value - min) / range) * (height - 8) -
+        4;
+
+      return { x, y, value };
+
+    });
+
+  const polyline =
+    points.map(p => `${p.x},${p.y}`).join(" ");
+
+  const area =
+    `0,${height} ` + polyline + ` ${width},${height}`;
+
+  const lastPoint =
+    points[points.length - 1];
+
+  svg.innerHTML = `
+
+    <defs>
+      <linearGradient
+        id="sparkGradient"
+        x1="0" y1="0" x2="0" y2="1">
+
+        <stop offset="0%" stop-color="#ffd600" stop-opacity=".5"/>
+        <stop offset="100%" stop-color="#ffd600" stop-opacity="0"/>
+
+      </linearGradient>
+    </defs>
+
+    <polygon
+      points="${area}"
+      fill="url(#sparkGradient)">
+    </polygon>
+
+    <polyline
+      points="${polyline}"
+      fill="none"
+      stroke="#ffd600"
+      stroke-width="2.6"
+      stroke-linecap="round"
+      stroke-linejoin="round">
+    </polyline>
+
+    ${lastPoint ? `
+      <circle
+        cx="${lastPoint.x}"
+        cy="${lastPoint.y}"
+        r="3.4"
+        fill="#ffd600"
+        stroke="#111111"
+        stroke-width="1.5">
+      </circle>
+    ` : ""}
+  `;
+
+  if (!badge) return;
+
+  const last =
+    values[values.length - 1] || 0;
+
+  const previous =
+    values[values.length - 2] || 0;
+
+  badge.classList.remove("negative","neutral");
+
+  if (previous === 0 && last === 0) {
+
+    badge.textContent = "Sin datos";
+    badge.classList.add("neutral");
+
+  } else if (previous === 0) {
+
+    badge.textContent = "Nuevo";
+
+  } else {
+
+    const change =
+      ((last - previous) / previous) * 100;
+
+    const sign =
+      change >= 0 ? "+" : "";
+
+    badge.textContent =
+      `${sign}${change.toFixed(0)}% vs mes anterior`;
+
+    if (change < 0) {
+      badge.classList.add("negative");
+    }
+
+  }
+
+}
 
 function renderRevenueChart() {
 
