@@ -28,6 +28,10 @@
       --orange: #ff9d00;
     }
 
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
     body {
       font-family:
         Inter,
@@ -38,6 +42,13 @@
       background: #f4f4f1;
       color: var(--black);
       min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    input,
+    select,
+    textarea {
+      font-size: 16px;
     }
 
     button,
@@ -104,7 +115,14 @@
 
     .header-actions {
       display: flex;
+      align-items: center;
       gap: 9px;
+    }
+
+    .firebase-status {
+      font-size: 10px;
+      color: #888;
+      white-space: nowrap;
     }
 
     .icon-btn {
@@ -1291,26 +1309,63 @@
 
     @media (max-width: 680px) {
       .topbar {
-        height: 68px;
-        padding: 0 15px;
+        height: 64px;
+        padding: 0 13px;
+      }
+
+      .brand {
+        gap: 9px;
+        min-width: 0;
       }
 
       .brand-icon {
-        width: 37px;
-        height: 37px;
-        font-size: 18px;
+        width: 35px;
+        height: 35px;
+        min-width: 35px;
+        font-size: 17px;
+        border-radius: 10px;
       }
 
       .brand h1 {
-        font-size: 16px;
+        font-size: 15px;
       }
 
       .brand p {
         display: none;
       }
 
+      .header-actions {
+        gap: 6px;
+      }
+
+      .icon-btn {
+        min-width: 38px;
+        height: 38px;
+        padding: 0 10px;
+        border-radius: 10px;
+      }
+
       .icon-btn .button-text {
         display: none;
+      }
+
+      .firebase-status {
+        font-size: 0;
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 100%;
+        background: currentColor;
+        padding: 0;
+      }
+
+      .user-menu-label {
+        font-size: 0;
+      }
+
+      .user-menu-label::before {
+        content: "⎋";
+        font-size: 15px;
       }
 
       .page {
@@ -1433,6 +1488,110 @@
       .rental-row {
         grid-template-columns: 1fr 1fr;
       }
+
+      .modal-header {
+        padding: 14px 16px;
+        min-height: 62px;
+      }
+
+      .modal-header h2 {
+        font-size: 16px;
+      }
+
+      .modal-body {
+        padding: 16px;
+      }
+
+      .modal-footer {
+        padding: 12px 16px 16px;
+      }
+
+      .unit-body {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .quantity-control button {
+        width: 38px;
+        height: 38px;
+      }
+
+      .bottom-nav {
+        height: 64px;
+        bottom: 10px;
+        width: min(500px, calc(100% - 20px));
+      }
+
+      .nav-btn {
+        width: auto;
+        flex: 1;
+      }
+
+      .rent-main-btn {
+        width: 52px;
+        height: 52px;
+        font-size: 26px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .page {
+        padding: 16px 12px;
+      }
+
+      .page-header h2 {
+        font-size: 21px;
+      }
+
+      .page-header p {
+        font-size: 12px;
+      }
+
+      .btn {
+        min-height: 40px;
+        font-size: 11px;
+      }
+
+      .rental-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 14px;
+      }
+
+      .rental-row > div:nth-child(3) {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .rental-row > div:nth-child(4) {
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      .field input,
+      .field select,
+      .field textarea {
+        min-height: 44px;
+      }
+
+      .detail-stats {
+        grid-template-columns: 1fr 1fr;
+        gap: 7px;
+      }
+
+      .detail-stat {
+        padding: 10px;
+      }
+
+      .unit-count-bar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .quantity-control {
+        align-self: flex-end;
+      }
     }
 
     @media (max-width: 410px) {
@@ -1451,6 +1610,15 @@
       .machine-availability {
         display: inline-block;
         margin-top: 7px;
+      }
+
+      .unit-body {
+        grid-template-columns: 1fr;
+      }
+
+      .modal.large,
+      .modal {
+        border-radius: 20px;
       }
     }
   </style>
@@ -1471,9 +1639,9 @@
     </div>
 
     <div class="header-actions">
-      <span id="firebaseStatus" style="font-size:10px;color:#888;align-self:center">● Local</span>
+      <span id="firebaseStatus" class="firebase-status">● Local</span>
       <button class="icon-btn" id="userMenuButton" style="display:none" onclick="cosmaqSignOut()" title="Cerrar sesión">
-        <span id="userMenuLabel">Salir</span>
+        <span id="userMenuLabel" class="user-menu-label">Salir</span>
       </button>
       <button class="icon-btn" onclick="openCalendar()" id="calendarHeaderButton">
         📅
