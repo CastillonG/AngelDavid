@@ -1472,6 +1472,9 @@
 
     <div class="header-actions">
       <span id="firebaseStatus" style="font-size:10px;color:#888;align-self:center">● Local</span>
+      <button class="icon-btn" id="userMenuButton" style="display:none" onclick="cosmaqSignOut()" title="Cerrar sesión">
+        <span id="userMenuLabel">Salir</span>
+      </button>
       <button class="icon-btn" onclick="openCalendar()" id="calendarHeaderButton">
         📅
         <span class="button-text">Mantenimiento</span>
@@ -2071,6 +2074,43 @@
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
 
+<!-- ======================
+     AUTH GATE (login obligatorio con Google)
+======================= -->
+<div class="modal-backdrop" id="authGate" style="z-index:200">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-body" style="padding:38px 28px;text-align:center">
+
+      <div style="
+        width:64px;height:64px;background:#ffd600;border-radius:18px;
+        display:grid;place-items:center;font-size:28px;font-weight:900;
+        margin:0 auto 18px;">
+        C
+      </div>
+
+      <h2 style="font-size:20px;margin-bottom:8px;letter-spacing:-.5px">
+        Inicia sesión en COSMAQ
+      </h2>
+
+      <p style="color:#888;font-size:12px;margin-bottom:24px;line-height:1.6">
+        Inicia sesión con tu cuenta de Google para ver tus máquinas y rentas
+        desde cualquier dispositivo.
+      </p>
+
+      <button
+        class="btn btn-dark"
+        style="width:100%;justify-content:center;display:flex;align-items:center;gap:8px"
+        onclick="cosmaqSignInWithGoogle()">
+        Continuar con Google
+      </button>
+
+      <p id="authGateError" style="color:#b60000;font-size:11px;margin-top:14px;display:none">
+      </p>
+
+    </div>
+  </div>
+</div>
+
 <!-- =========================================================
      COSMAQ / FIREBASE
      Configuración conectada al proyecto: cosmaq-78638
@@ -2106,20 +2146,38 @@ try {
     cosmaqDb = firebase.firestore();
     cosmaqAuth = firebase.auth();
     cosmaqFirebaseEnabled = true;
-    setTimeout(() => { const el=document.getElementById("firebaseStatus"); if(el) { el.textContent="● Firebase"; el.style.color="#24c875"; } }, 0);
+    setTimeout(() => {
+      const el = document.getElementById("firebaseStatus");
+      if (el) { el.textContent = "● Firebase"; el.style.color = "#24c875"; }
+      const gate = document.getElementById("authGate");
+      if (gate) gate.classList.add("open");
+    }, 0);
   }
 } catch (e) {
   console.warn("Firebase COSMAQ no está configurado. Se usará almacenamiento local.", e);
 }
 
-async function cosmaqStartFirebase() {
+async function cosmaqSignInWithGoogle() {
   if (!cosmaqFirebaseEnabled) return;
 
+  const authGateError = document.getElementById("authGateError");
+  if (authGateError) authGateError.style.display = "none";
+
   try {
-    await cosmaqAuth.signInAnonymously();
+    const provider = new firebase.auth.GoogleAuthProvider();
+    await cosmaqAuth.signInWithPopup(provider);
   } catch (e) {
-    console.warn("No se pudo iniciar Firebase Anonymous Auth:", e);
+    console.warn("No se pudo iniciar sesión con Google:", e);
+    if (authGateError) {
+      authGateError.textContent = "No se pudo iniciar sesión. Intenta de nuevo.";
+      authGateError.style.display = "block";
+    }
   }
+}
+
+function cosmaqSignOut() {
+  if (!cosmaqFirebaseEnabled) return;
+  cosmaqAuth.signOut();
 }
 
 async function cosmaqLoadCloudData() {
@@ -2129,10 +2187,14 @@ async function cosmaqLoadCloudData() {
     const ref = cosmaqDb.collection("cosmaqUsers").doc(cosmaqUser.uid);
     const snap = await ref.get();
 
+    // Datos locales actuales (variables reales de la app, no window.*)
+    const localMachines = (typeof machines !== "undefined" && machines) || [];
+    const localRentals = (typeof rentals !== "undefined" && rentals) || [];
+
     if (!snap.exists) {
       await ref.set({
-        machines: window.machines || [],
-        rentals: window.rentals || [],
+        machines: localMachines,
+        rentals: localRentals,
         updatedAt: new Date().toISOString()
       });
       return false;
@@ -2140,17 +2202,31 @@ async function cosmaqLoadCloudData() {
 
     const data = snap.data() || {};
 
-    if (Array.isArray(data.machines)) {
-      window.machines = data.machines;
-      localStorage.setItem("cosmaq-machines", JSON.stringify(window.machines));
+    const cloudHasMachines = Array.isArray(data.machines) && data.machines.length > 0;
+    const cloudHasRentals = Array.isArray(data.rentals) && data.rentals.length > 0;
+
+    // Si la nube está vacía pero hay datos locales, subimos los locales
+    // en vez de bajar la nube vacía y borrar lo que ya tenías.
+    if (!cloudHasMachines && !cloudHasRentals && (localMachines.length || localRentals.length)) {
+      await ref.set({
+        machines: localMachines,
+        rentals: localRentals,
+        updatedAt: new Date().toISOString()
+      }, { merge: true });
+      return false;
     }
 
-    if (Array.isArray(data.rentals)) {
-      window.rentals = data.rentals;
-      localStorage.setItem("cosmaq-rentals", JSON.stringify(window.rentals));
+    if (cloudHasMachines) {
+      machines = data.machines;
+      localStorage.setItem("cosmaq-machines", JSON.stringify(machines));
     }
 
-    return true;
+    if (cloudHasRentals) {
+      rentals = data.rentals;
+      localStorage.setItem("cosmaq-rentals", JSON.stringify(rentals));
+    }
+
+    return cloudHasMachines || cloudHasRentals;
   } catch (e) {
     console.warn("No se pudieron cargar los datos de COSMAQ desde Firebase:", e);
     return false;
@@ -2162,8 +2238,8 @@ async function cosmaqSaveCloudData() {
 
   try {
     await cosmaqDb.collection("cosmaqUsers").doc(cosmaqUser.uid).set({
-      machines: window.machines || [],
-      rentals: window.rentals || [],
+      machines: (typeof machines !== "undefined" && machines) || [],
+      rentals: (typeof rentals !== "undefined" && rentals) || [],
       updatedAt: new Date().toISOString()
     }, { merge: true });
   } catch (e) {
@@ -2174,12 +2250,29 @@ async function cosmaqSaveCloudData() {
 if (cosmaqFirebaseEnabled) {
   cosmaqAuth.onAuthStateChanged(async user => {
     cosmaqUser = user;
-    if (user && typeof window.afterFirebaseLoad === "function") {
-      const loaded = await cosmaqLoadCloudData();
-      window.afterFirebaseLoad(loaded);
+
+    const gate = document.getElementById("authGate");
+    const userBtn = document.getElementById("userMenuButton");
+    const userLabel = document.getElementById("userMenuLabel");
+
+    if (user) {
+      if (gate) gate.classList.remove("open");
+      if (userBtn) userBtn.style.display = "flex";
+      if (userLabel) {
+        userLabel.textContent = user.displayName
+          ? "Salir · " + user.displayName.split(" ")[0]
+          : "Salir";
+      }
+
+      if (typeof window.afterFirebaseLoad === "function") {
+        const loaded = await cosmaqLoadCloudData();
+        window.afterFirebaseLoad(loaded);
+      }
+    } else {
+      if (gate) gate.classList.add("open");
+      if (userBtn) userBtn.style.display = "none";
     }
   });
-  cosmaqStartFirebase();
 }
 </script>
 
@@ -4630,6 +4723,9 @@ document
     ".modal-backdrop"
   )
   .forEach(backdrop => {
+
+    // El login (authGate) no se cierra haciendo clic afuera.
+    if (backdrop.id === "authGate") return;
 
     backdrop.addEventListener(
       "click",
