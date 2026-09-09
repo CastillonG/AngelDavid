@@ -3,8 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#111111" />
+  <meta name="theme-color" content="#171717" />
   <title>COSMAQ | Control de Maquinaria</title>
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23171717'/%3E%3Cpath d='M18.5 6.5a8 8 0 1 0 2.1 7.9' stroke='%23FFC800' stroke-width='2.4' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='12' cy='12' r='1.9' fill='%23FFC800'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
   <style>
     * {
@@ -14,18 +19,53 @@
     }
 
     :root {
-      --black: #111111;
-      --black-2: #1b1b1b;
-      --black-3: #262626;
-      --yellow: #ffd600;
-      --yellow-2: #ffea65;
-      --white: #ffffff;
-      --soft: #f6f6f3;
-      --gray: #929292;
-      --gray-2: #ddddda;
-      --green: #24c875;
-      --red: #ef4444;
+      /* Marca / neutros */
+      --black: #171717;
+      --black-2: #212121;
+      --black-3: #2b2b2b;
+
+      --bg: #f5f5f3;
+      --surface: #ffffff;
+      --surface-muted: #f0f0ee;
+      --surface-hover: #fafaf9;
+
+      --text: #1f1f1f;
+      --text-secondary: #737373;
+      --border: #e5e5e2;
+
+      /* Acento COSMAQ */
+      --yellow: #ffc800;
+      --yellow-2: #ffd94d;
+      --yellow-wash: #fff6d9;
+
+      /* Estados */
+      --green: #22a06b;
+      --green-wash: #e8f7f0;
+      --red: #d64545;
+      --red-wash: #fceded;
+      --blue: #4f7cac;
+      --blue-wash: #ebf1f7;
       --orange: #ff9d00;
+
+      /* Compatibilidad con nombres anteriores usados en el archivo */
+      --white: #ffffff;
+      --soft: var(--bg);
+      --gray: var(--text-secondary);
+      --gray-2: var(--border);
+
+      /* Sistema de radios */
+      --radius-sm: 9px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+
+      /* Sombras (mínimas, a propósito) */
+      --shadow-sm: 0 1px 2px rgba(23,23,23,.05);
+      --shadow-md: 0 6px 20px rgba(23,23,23,.07);
+      --shadow-lg: 0 16px 40px rgba(23,23,23,.14);
+
+      /* Layout */
+      --sidebar-w: 232px;
     }
 
     html {
@@ -39,10 +79,11 @@
         BlinkMacSystemFont,
         "Segoe UI",
         sans-serif;
-      background: #f4f4f1;
-      color: var(--black);
+      background: var(--bg);
+      color: var(--text);
       min-height: 100vh;
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
     input,
@@ -68,17 +109,112 @@
     }
 
     /* =========================
+       SIDEBAR (desktop)
+    ========================== */
+
+    .sidebar {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 22px 14px;
+      flex-direction: column;
+      z-index: 45;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 26px;
+    }
+
+    .sidebar-brand .brand-icon {
+      width: 34px;
+      height: 34px;
+    }
+
+    .sidebar-brand h1 {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      color: var(--text);
+    }
+
+    .sidebar-brand p {
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      height: 42px;
+      padding: 0 10px;
+      border: 0;
+      background: transparent;
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      transition: background .15s, color .15s;
+    }
+
+    .sidebar-link:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .sidebar-link.active {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .sidebar-icon-wrap {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      flex: none;
+      transition: background .15s;
+    }
+
+    .sidebar-icon-wrap svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .sidebar-link.active .sidebar-icon-wrap {
+      background: var(--yellow-wash);
+    }
+
+    /* =========================
        HEADER
     ========================== */
 
     .topbar {
-      height: 78px;
-      padding: 0 28px;
+      height: 66px;
+      padding: 0 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: var(--black);
-      color: white;
+      background: var(--surface);
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
       z-index: 30;
@@ -87,66 +223,75 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
     }
 
     .brand-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: var(--yellow);
-      color: var(--black);
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      background: var(--black);
+      color: var(--yellow);
       display: grid;
       place-items: center;
-      font-size: 22px;
-      font-weight: 900;
+      flex: none;
+    }
+
+    .brand-icon svg {
+      width: 19px;
+      height: 19px;
     }
 
     .brand h1 {
-      font-size: 19px;
-      letter-spacing: -0.7px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      color: var(--text);
     }
 
     .brand p {
       font-size: 11px;
-      color: #9c9c9c;
-      margin-top: 2px;
+      color: var(--text-secondary);
+      margin-top: 1px;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 9px;
-    }
-
-    .firebase-status {
-      font-size: 10px;
-      color: #888;
-      white-space: nowrap;
+      gap: 8px;
     }
 
     .icon-btn {
-      height: 42px;
-      min-width: 42px;
-      padding: 0 13px;
-      border-radius: 12px;
-      border: 1px solid #333;
-      color: white;
-      background: #202020;
+      height: 38px;
+      min-width: 38px;
+      padding: 0 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--surface);
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 7px;
-      transition: 0.2s;
+      font-size: 12px;
+      font-weight: 600;
+      transition: 0.15s;
+    }
+
+    .icon-btn svg {
+      width: 16px;
+      height: 16px;
+      flex: none;
     }
 
     .icon-btn:hover {
-      background: #2c2c2c;
-      transform: translateY(-1px);
+      background: var(--surface-hover);
+      border-color: #d2d2ce;
     }
 
     .icon-btn.calendar-warning {
       border-color: var(--yellow);
+      background: var(--yellow-wash);
     }
 
     .calendar-dot {
@@ -186,7 +331,7 @@
     }
 
     .page-header p {
-      color: #767676;
+      color: var(--text-secondary);
       font-size: 14px;
       margin-top: 5px;
     }
@@ -203,24 +348,50 @@
     }
 
     .metric {
-      background: white;
-      border: 1px solid #e1e1dd;
-      border-radius: 20px;
-      padding: 21px;
-      min-height: 140px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      min-height: 136px;
       position: relative;
       overflow: hidden;
+      box-shadow: var(--shadow-sm);
     }
 
-    .metric.dark {
-      background: var(--black);
-      color: white;
-      border-color: var(--black);
+    .metric-icon-chip {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      display: grid;
+      place-items: center;
     }
 
-    .metric.yellow {
-      background: var(--yellow);
-      border-color: var(--yellow);
+    .metric-icon-chip svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .metric-icon-chip.accent-yellow {
+      background: var(--yellow-wash);
+      color: #8a6d00;
+    }
+
+    .metric-icon-chip.accent-green {
+      background: var(--green-wash);
+      color: var(--green);
+    }
+
+    .metric-icon-chip.accent-blue {
+      background: var(--blue-wash);
+      color: var(--blue);
+    }
+
+    .metric-icon-chip.accent-red {
+      background: var(--red-wash);
+      color: var(--red);
     }
 
     .metric-label {
@@ -228,15 +399,8 @@
       font-size: 10px;
       letter-spacing: 1.1px;
       font-weight: 800;
-      color: #888;
-    }
-
-    .metric.dark .metric-label {
-      color: #aaa;
-    }
-
-    .metric.yellow .metric-label {
-      color: #403a00;
+      color: var(--text-secondary);
+      max-width: calc(100% - 44px);
     }
 
     .metric-value {
@@ -245,20 +409,13 @@
       font-weight: 850;
       letter-spacing: -1.3px;
       margin-top: 14px;
+      color: var(--text);
     }
 
     .metric-sub {
-      color: #848484;
+      color: var(--text-secondary);
       font-size: 12px;
       margin-top: 9px;
-    }
-
-    .metric.dark .metric-sub {
-      color: #8d8d8d;
-    }
-
-    .metric.yellow .metric-sub {
-      color: #514a00;
     }
 
     .metric-trend-row {
@@ -277,8 +434,8 @@
     }
 
     .trend {
-      background: #eafff3;
-      color: #078540;
+      background: var(--green-wash);
+      color: var(--green);
       border-radius: 20px;
       padding: 5px 8px;
       font-size: 10px;
@@ -287,13 +444,13 @@
     }
 
     .trend.negative {
-      background: #3a2323;
-      color: #ff8a8a;
+      background: var(--red-wash);
+      color: var(--red);
     }
 
     .trend.neutral {
-      background: #2a2a2a;
-      color: #aaa;
+      background: var(--surface-muted);
+      color: var(--text-secondary);
     }
 
     .dashboard-layout {
@@ -304,10 +461,11 @@
     }
 
     .panel {
-      background: white;
-      border: 1px solid #e1e1dd;
-      border-radius: 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
       padding: 21px;
+      box-shadow: var(--shadow-sm);
     }
 
     .panel-head {
@@ -319,8 +477,10 @@
     }
 
     .panel-head h3 {
-      font-size: 16px;
-      letter-spacing: -0.4px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      color: var(--text);
     }
 
     .tag {
@@ -328,7 +488,7 @@
       font-size: 10px;
       font-weight: 800;
       border-radius: 8px;
-      background: #f0f0ed;
+      background: var(--surface-muted);
     }
 
     .chart-box {
@@ -350,11 +510,33 @@
       overflow: visible;
     }
 
+    .chart-point {
+      cursor: default;
+    }
+
+    .chart-dot {
+      transition: opacity .12s ease;
+    }
+
+    .chart-tip {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .12s ease;
+    }
+
+    .chart-point:hover .chart-tip {
+      opacity: 1;
+    }
+
+    .chart-point:hover .chart-dot {
+      opacity: 1;
+    }
+
     .chart-labels {
       display: grid;
       grid-template-columns: repeat(12, 1fr);
       font-size: 9px;
-      color: #919191;
+      color: var(--text-secondary);
       padding: 10px 0 0 8px;
     }
 
@@ -364,7 +546,7 @@
 
     .ranking-row {
       padding: 13px 0;
-      border-bottom: 1px solid #ededeb;
+      border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -373,6 +555,25 @@
 
     .ranking-row:last-child {
       border-bottom: 0;
+    }
+
+    .empty-state-inline {
+      padding: 26px 8px;
+      text-align: center;
+    }
+
+    .empty-state-inline span {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .empty-state-inline p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 5px;
+      line-height: 1.5;
     }
 
     .rank-info {
@@ -398,7 +599,7 @@
       width: 40px;
       height: 40px;
       border-radius: 11px;
-      background: #f5f5f2;
+      background: var(--surface-muted);
       display: grid;
       place-items: center;
       font-size: 20px;
@@ -414,7 +615,7 @@
 
     .rank-sub {
       font-size: 10px;
-      color: #969696;
+      color: var(--text-secondary);
       margin-top: 3px;
     }
 
@@ -426,7 +627,7 @@
 
     .rank-value small {
       display: block;
-      color: #999;
+      color: var(--text-secondary);
       font-weight: 500;
       font-size: 9px;
       margin-top: 2px;
@@ -439,28 +640,34 @@
     }
 
     .client-card {
-      background: var(--yellow);
-      border: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
       position: relative;
       overflow: hidden;
     }
 
     .client-big {
-      width: 58px;
-      height: 58px;
-      border-radius: 17px;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
       display: grid;
       place-items: center;
-      background: var(--black);
-      color: var(--yellow);
-      font-size: 24px;
-      margin-bottom: 30px;
+      background: var(--yellow-wash);
+      color: #8a6d00;
+      margin-bottom: 22px;
+    }
+
+    .client-big svg {
+      width: 19px;
+      height: 19px;
     }
 
     .client-name {
-      font-size: 21px;
-      font-weight: 900;
-      letter-spacing: -0.7px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--text);
     }
 
     .client-stats {
@@ -472,13 +679,14 @@
     .client-stat strong {
       display: block;
       font-size: 16px;
+      color: var(--text);
     }
 
     .client-stat small {
       font-size: 9px;
       text-transform: uppercase;
       font-weight: 700;
-      color: #554c00;
+      color: var(--text-secondary);
     }
 
     .maintenance-item {
@@ -486,7 +694,7 @@
       align-items: center;
       gap: 11px;
       padding: 11px 0;
-      border-bottom: 1px solid #ededeb;
+      border-bottom: 1px solid var(--border);
     }
 
     .maintenance-item:last-child {
@@ -499,7 +707,7 @@
       border-radius: 11px;
       display: grid;
       place-items: center;
-      background: #f2f2ef;
+      background: var(--surface-muted);
       font-size: 19px;
     }
 
@@ -514,7 +722,7 @@
 
     .maint-content p {
       font-size: 10px;
-      color: #888;
+      color: var(--text-secondary);
       margin-top: 2px;
     }
 
@@ -528,15 +736,15 @@
     }
 
     .maint-days.overdue {
-      background: #ffe1e1;
-      color: #b60000;
+      background: var(--red-wash);
+      color: var(--red);
     }
 
     .usage-bar {
       width: 100%;
       height: 8px;
       border-radius: 20px;
-      background: #ebebe8;
+      background: var(--surface-muted);
       overflow: hidden;
       margin-top: 6px;
     }
@@ -558,20 +766,21 @@
     }
 
     .machine-card {
-      background: white;
-      border: 1px solid #dfdfdc;
-      border-radius: 23px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
       min-height: 270px;
       overflow: hidden;
       position: relative;
-      transition: 0.22s ease;
+      transition: 0.18s ease;
       cursor: pointer;
+      box-shadow: var(--shadow-sm);
     }
 
     .machine-card:hover {
-      transform: translateY(-4px);
-      border-color: #b9b9b5;
-      box-shadow: 0 15px 35px rgba(0,0,0,.06);
+      transform: translateY(-2px);
+      border-color: #d2d2ce;
+      box-shadow: var(--shadow-md);
     }
 
     .machine-card:hover .machine-title-float {
@@ -584,7 +793,7 @@
       display: grid;
       place-items: center;
       position: relative;
-      background: #f7f7f4;
+      background: var(--surface-muted);
       overflow: hidden;
     }
 
@@ -692,7 +901,7 @@
     }
 
     .machine-footer p {
-      color: #999;
+      color: var(--text-secondary);
       font-size: 10px;
       margin-top: 3px;
     }
@@ -702,48 +911,56 @@
       padding: 6px 8px;
       border-radius: 10px;
       font-weight: 800;
-      background: #ecfff4;
-      color: #0a8544;
+      background: var(--green-wash);
+      color: var(--green);
       white-space: nowrap;
     }
 
     .machine-availability.full {
-      background: #ededed;
-      color: #777;
+      background: var(--surface-muted);
+      color: var(--text-secondary);
     }
 
     .add-machine-card {
       background: transparent;
-      border: 2px dashed #cacac6;
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-xl);
       display: grid;
       place-items: center;
       min-height: 270px;
       cursor: pointer;
+      transition: border-color .15s, background .15s;
     }
 
     .add-machine-card:hover {
-      background: #fafaf7;
+      background: var(--surface-hover);
       border-color: var(--black);
     }
 
     .add-circle {
-      width: 58px;
-      height: 58px;
-      border-radius: 100%;
-      background: var(--yellow);
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      background: var(--yellow-wash);
+      color: var(--black);
       display: grid;
       place-items: center;
-      font-size: 30px;
       margin: auto auto 11px;
+    }
+
+    .add-circle svg {
+      width: 18px;
+      height: 18px;
     }
 
     .add-machine-card strong {
       font-size: 13px;
+      color: var(--text);
     }
 
     .add-machine-card p {
       font-size: 10px;
-      color: #999;
+      color: var(--text-secondary);
       margin-top: 4px;
       text-align: center;
     }
@@ -754,8 +971,8 @@
 
     .bottom-nav {
       height: 66px;
-      background: #16171b;
-      border-radius: 18px;
+      background: var(--black);
+      border-radius: var(--radius-xl);
       position: fixed;
       bottom: 16px;
       left: 50%;
@@ -765,15 +982,15 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       align-items: center;
-      box-shadow: 0 14px 40px rgba(0,0,0,.22);
-      border: 1px solid #232328;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--black-3);
     }
 
     .nav-btn {
       height: 100%;
       border: 0;
       background: transparent;
-      color: #7a7a82;
+      color: #8b8b92;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -794,9 +1011,9 @@
       transition: background .18s ease;
     }
 
-    .nav-btn .nav-icon {
-      font-size: 16px;
-      line-height: 1;
+    .nav-icon-wrap svg {
+      width: 16px;
+      height: 16px;
     }
 
     .nav-btn.active {
@@ -804,32 +1021,34 @@
     }
 
     .nav-btn.active .nav-icon-wrap {
-      background: rgba(255,214,0,.14);
+      background: rgba(255,200,0,.16);
     }
 
     .fab-add {
       position: fixed;
       right: 20px;
       bottom: 92px;
-      width: 48px;
-      height: 48px;
-      border-radius: 15px;
+      width: 46px;
+      height: 46px;
+      border-radius: var(--radius-md);
       border: 0;
       background: var(--yellow);
       color: var(--black);
-      font-size: 22px;
-      font-weight: 400;
-      line-height: 1;
       display: grid;
       place-items: center;
-      box-shadow: 0 10px 22px rgba(0,0,0,.2);
+      box-shadow: var(--shadow-md);
       z-index: 55;
       transition: transform .15s ease, box-shadow .15s ease;
     }
 
+    .fab-add svg {
+      width: 19px;
+      height: 19px;
+    }
+
     .fab-add:hover {
       transform: translateY(-2px);
-      box-shadow: 0 14px 28px rgba(0,0,0,.26);
+      box-shadow: var(--shadow-lg);
     }
 
     /* =========================
@@ -853,12 +1072,12 @@
     }
 
     .modal {
-      background: white;
+      background: var(--surface);
       width: min(760px, 100%);
       max-height: 91vh;
       overflow-y: auto;
-      border-radius: 25px;
-      box-shadow: 0 30px 80px rgba(0,0,0,.28);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
     }
 
     .modal.large {
@@ -868,7 +1087,7 @@
     .modal-header {
       min-height: 75px;
       padding: 17px 21px;
-      border-bottom: 1px solid #ededeb;
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -886,7 +1105,7 @@
 
     .modal-header p {
       font-size: 10px;
-      color: #999;
+      color: var(--text-secondary);
       margin-top: 2px;
     }
 
@@ -895,7 +1114,7 @@
       width: 38px;
       height: 38px;
       border-radius: 100%;
-      background: #f0f0ed;
+      background: var(--surface-muted);
       font-size: 16px;
     }
 
@@ -913,9 +1132,9 @@
     .btn {
       min-height: 42px;
       border: 0;
-      border-radius: 12px;
+      border-radius: var(--radius-md);
       padding: 0 16px;
-      font-weight: 800;
+      font-weight: 700;
       font-size: 12px;
     }
 
@@ -930,13 +1149,13 @@
     }
 
     .btn-light {
-      background: #efefec;
-      color: var(--black);
+      background: var(--surface-muted);
+      color: var(--text);
     }
 
     .btn-danger {
-      background: #ffe0e0;
-      color: #a40000;
+      background: var(--red-wash);
+      color: var(--red);
     }
 
     /* =========================
@@ -962,9 +1181,9 @@
     .field label {
       font-size: 10px;
       text-transform: uppercase;
-      font-weight: 850;
+      font-weight: 800;
       letter-spacing: .6px;
-      color: #757575;
+      color: var(--text-secondary);
     }
 
     .field input,
@@ -972,9 +1191,9 @@
     .field textarea {
       width: 100%;
       min-height: 45px;
-      border-radius: 11px;
-      border: 1px solid #d8d8d4;
-      background: #fafaf8;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-hover);
       padding: 10px 12px;
       outline: none;
       transition: .15s;
@@ -989,8 +1208,8 @@
     .field select:focus,
     .field textarea:focus {
       border-color: var(--black);
-      background: white;
-      box-shadow: 0 0 0 3px rgba(255,214,0,.3);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px rgba(255,200,0,.28);
     }
 
     .section-title {
@@ -998,7 +1217,7 @@
       font-weight: 850;
       font-size: 13px;
       padding-bottom: 9px;
-      border-bottom: 1px solid #ececea;
+      border-bottom: 1px solid var(--border);
     }
 
     /* =========================
@@ -1013,8 +1232,8 @@
 
     .detail-image {
       min-height: 210px;
-      border-radius: 18px;
-      background: #f3f3ef;
+      border-radius: var(--radius-lg);
+      background: var(--surface-muted);
       overflow: hidden;
       display: grid;
       place-items: center;
@@ -1031,11 +1250,12 @@
       font-size: 27px;
       font-weight: 900;
       letter-spacing: -1px;
+      color: var(--text);
     }
 
     .detail-category {
       font-size: 11px;
-      color: #999;
+      color: var(--text-secondary);
       margin-top: 3px;
     }
 
@@ -1047,14 +1267,14 @@
     }
 
     .detail-stat {
-      border-radius: 13px;
+      border-radius: var(--radius-md);
       padding: 12px;
-      background: #f5f5f2;
+      background: var(--surface-muted);
     }
 
     .detail-stat span {
       font-size: 9px;
-      color: #868686;
+      color: var(--text-secondary);
       text-transform: uppercase;
       font-weight: 750;
     }
@@ -1063,6 +1283,7 @@
       display: block;
       margin-top: 4px;
       font-size: 16px;
+      color: var(--text);
     }
 
     .unit-count-bar {
@@ -1072,7 +1293,7 @@
       background: var(--black);
       color: white;
       padding: 15px;
-      border-radius: 15px;
+      border-radius: var(--radius-lg);
       margin-top: 15px;
     }
 
@@ -1087,7 +1308,7 @@
       height: 34px;
       border: 0;
       background: var(--yellow);
-      border-radius: 9px;
+      border-radius: var(--radius-sm);
       font-size: 18px;
       font-weight: 850;
     }
@@ -1100,8 +1321,8 @@
     }
 
     .unit-card {
-      border: 1px solid #dfdfdc;
-      border-radius: 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
       margin-top: 11px;
       overflow: hidden;
     }
@@ -1111,7 +1332,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: #f7f7f4;
+      background: var(--surface-muted);
     }
 
     .unit-header strong {
@@ -1120,7 +1341,7 @@
 
     .unit-header span {
       font-size: 9px;
-      color: #888;
+      color: var(--text-secondary);
     }
 
     .unit-body {
@@ -1131,7 +1352,7 @@
     }
 
     .mini-info {
-      background: #f8f8f5;
+      background: var(--surface-muted);
       padding: 10px;
       border-radius: 10px;
     }
@@ -1140,7 +1361,7 @@
       display: block;
       font-size: 8px;
       font-weight: 800;
-      color: #999;
+      color: var(--text-secondary);
       text-transform: uppercase;
     }
 
@@ -1160,23 +1381,23 @@
     }
 
     .status-ok {
-      background: #e8fff2;
-      color: #087d40;
+      background: var(--green-wash);
+      color: var(--green);
     }
 
     .status-soon {
-      background: #fff8c8;
-      color: #8b7200;
+      background: var(--yellow-wash);
+      color: #8a6d00;
     }
 
     .status-late {
-      background: #ffe4e4;
-      color: #a60000;
+      background: var(--red-wash);
+      color: var(--red);
     }
 
     .status-rented {
-      background: #def8e8;
-      color: #078544;
+      background: var(--green-wash);
+      color: var(--green);
     }
 
     /* =========================
@@ -1202,7 +1423,7 @@
 
     .calendar-nav button {
       border: 0;
-      background: #efefec;
+      background: var(--surface-muted);
       width: 37px;
       height: 37px;
       border-radius: 10px;
@@ -1215,33 +1436,33 @@
       font-size: 9px;
       text-transform: uppercase;
       font-weight: 850;
-      color: #999;
+      color: var(--text-secondary);
       margin-bottom: 6px;
     }
 
     .calendar-grid {
       display: grid;
       grid-template-columns: repeat(7,1fr);
-      border-top: 1px solid #e2e2de;
-      border-left: 1px solid #e2e2de;
+      border-top: 1px solid var(--border);
+      border-left: 1px solid var(--border);
     }
 
     .calendar-day {
       min-height: 95px;
       padding: 7px;
-      border-right: 1px solid #e2e2de;
-      border-bottom: 1px solid #e2e2de;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
       background: white;
     }
 
     .calendar-day.empty {
-      background: #fafaf8;
+      background: var(--surface-hover);
     }
 
     .day-number {
       font-size: 10px;
       font-weight: 800;
-      color: #888;
+      color: var(--text-secondary);
     }
 
     .calendar-day.today .day-number {
@@ -1260,7 +1481,7 @@
       border-radius: 6px;
       font-size: 8px;
       font-weight: 750;
-      background: #fff5a8;
+      background: var(--yellow-wash);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -1268,8 +1489,8 @@
     }
 
     .calendar-event.overdue {
-      background: #ffdada;
-      color: #980000;
+      background: var(--red-wash);
+      color: var(--red);
     }
 
     /* =========================
@@ -1284,7 +1505,7 @@
     .rental-row {
       padding: 15px;
       background: white;
-      border: 1px solid #e0e0dc;
+      border: 1px solid var(--border);
       border-radius: 15px;
       display: grid;
       grid-template-columns: 1.2fr 1fr 1fr .7fr;
@@ -1298,16 +1519,16 @@
 
     .rental-row p {
       font-size: 9px;
-      color: #888;
+      color: var(--text-secondary);
       margin-top: 3px;
     }
 
     .payment-paid {
-      color: #078544;
+      color: var(--green);
     }
 
     .payment-pending {
-      color: #b47a00;
+      color: var(--orange);
     }
 
     /* =========================
@@ -1340,6 +1561,28 @@
        RESPONSIVE
     ========================== */
 
+    @media (min-width: 901px) {
+      .sidebar {
+        display: flex;
+      }
+
+      .app {
+        margin-left: var(--sidebar-w);
+      }
+
+      .topbar .brand {
+        display: none;
+      }
+
+      .topbar {
+        justify-content: flex-end;
+      }
+
+      .bottom-nav {
+        display: none;
+      }
+    }
+
     @media (max-width: 950px) {
       .metric-grid {
         grid-template-columns: repeat(2,1fr);
@@ -1370,11 +1613,15 @@
       }
 
       .brand-icon {
-        width: 35px;
-        height: 35px;
-        min-width: 35px;
-        font-size: 17px;
-        border-radius: 10px;
+        width: 32px;
+        height: 32px;
+        min-width: 32px;
+        border-radius: 9px;
+      }
+
+      .brand-icon svg {
+        width: 17px;
+        height: 17px;
       }
 
       .brand h1 {
@@ -1400,23 +1647,8 @@
         display: none;
       }
 
-      .firebase-status {
-        font-size: 0;
-        display: inline-block;
-        width: 8px;
-        height: 8px;
-        border-radius: 100%;
-        background: currentColor;
-        padding: 0;
-      }
-
       .user-menu-label {
-        font-size: 0;
-      }
-
-      .user-menu-label::before {
-        content: "⎋";
-        font-size: 15px;
+        display: none;
       }
 
       .page {
@@ -1677,12 +1909,67 @@
 
 <body>
 
+<!-- SIDEBAR (desktop) -->
+<aside class="sidebar">
+
+  <div class="sidebar-brand">
+    <div class="brand-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M18.5 6.5a8 8 0 1 0 2.1 7.9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="12" cy="12" r="1.9" fill="currentColor"/>
+      </svg>
+    </div>
+    <div>
+      <h1>COSMAQ</h1>
+      <p>Panel de control</p>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+
+    <button class="sidebar-link active" data-page="dashboard" onclick="showPage('dashboard')">
+      <span class="sidebar-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 11.5 12 4l8 7.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10v9a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      Dashboard
+    </button>
+
+    <button class="sidebar-link" data-page="machines" onclick="showPage('machines')">
+      <span class="sidebar-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.9"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.9"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.9"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.9"/></svg>
+      </span>
+      Maquinaria
+    </button>
+
+    <button class="sidebar-link" data-page="rentals" onclick="showPage('rentals')">
+      <span class="sidebar-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M7 15V5M7 5 3.5 8.5M7 5l3.5 3.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 9v10M17 19l3.5-3.5M17 19l-3.5-3.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      Rentas
+    </button>
+
+    <button class="sidebar-link" onclick="openCalendar()">
+      <span class="sidebar-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="16" rx="3" stroke="currentColor" stroke-width="1.9"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      </span>
+      Mantenimiento
+    </button>
+
+  </nav>
+
+</aside>
+
 <div class="app">
 
   <!-- HEADER -->
   <header class="topbar">
     <div class="brand">
-      <div class="brand-icon">C</div>
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M18.5 6.5a8 8 0 1 0 2.1 7.9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="12" cy="12" r="1.9" fill="currentColor"/>
+        </svg>
+      </div>
       <div>
         <h1>COSMAQ</h1>
         <p>Control de renta de maquinaria</p>
@@ -1690,12 +1977,12 @@
     </div>
 
     <div class="header-actions">
-      <span id="firebaseStatus" class="firebase-status">● Local</span>
       <button class="icon-btn" id="userMenuButton" style="display:none" onclick="cosmaqSignOut()" title="Cerrar sesión">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M15 4H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7M11 12h9m0 0-3.5-3.5M20 12l-3.5 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span id="userMenuLabel" class="user-menu-label">Salir</span>
       </button>
       <button class="icon-btn" onclick="openCalendar()" id="calendarHeaderButton">
-        📅
+        <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="16" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         <span class="button-text">Mantenimiento</span>
         <span class="calendar-dot" id="calendarDot"></span>
       </button>
@@ -1716,7 +2003,10 @@
 
     <section class="metric-grid">
 
-      <article class="metric dark">
+      <article class="metric">
+        <span class="metric-icon-chip accent-yellow">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 2v20M17 6.5c0-1.9-2.2-3.5-5-3.5s-5 1.6-5 3.5 2.2 3 5 3.5c2.8.5 5 1.6 5 3.5S14.8 17 12 17s-5-1.6-5-3.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        </span>
         <div class="metric-label">Ingresos del mes</div>
         <div class="metric-value" id="monthRevenue">$0</div>
         <div class="metric-sub" id="monthRentals">0 rentas registradas</div>
@@ -1732,19 +2022,28 @@
         </div>
       </article>
 
-      <article class="metric yellow">
+      <article class="metric">
+        <span class="metric-icon-chip accent-yellow">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M3 17l6-6 4 4 8-8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7h6v6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
         <div class="metric-label">Máquina con mejor ROI</div>
         <div class="metric-value" id="bestROIName">—</div>
-        <div class="metric-sub" id="bestROIValue">Sin información</div>
+        <div class="metric-sub" id="bestROIValue">Registra una renta para calcular este indicador.</div>
       </article>
 
       <article class="metric">
+        <span class="metric-icon-chip accent-blue">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.9"/><path d="M12 7v5l3.2 2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
         <div class="metric-label">Ocupación actual</div>
         <div class="metric-value" id="currentOccupancy">0%</div>
         <div class="metric-sub" id="occupancyDetail">0 de 0 unidades rentadas</div>
       </article>
 
       <article class="metric">
+        <span class="metric-icon-chip accent-green">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" stroke="currentColor" stroke-width="1.9"/><path d="M3.5 10h17" stroke="currentColor" stroke-width="1.9"/></svg>
+        </span>
         <div class="metric-label">Por cobrar</div>
         <div class="metric-value" id="pendingRevenue">$0</div>
         <div class="metric-sub" id="pendingCount">0 pagos pendientes</div>
@@ -1789,7 +2088,7 @@
 
       <div class="panel">
         <div class="panel-head">
-          <h3>Máquinas más calientes</h3>
+          <h3>Máquinas con mayor demanda</h3>
           <span class="tag">Por ingresos</span>
         </div>
 
@@ -1801,10 +2100,12 @@
     <section class="lower-grid">
 
       <div class="panel client-card">
-        <div class="client-big">★</div>
+        <div class="client-big">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6-4.5-4.2 6.1-.7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        </div>
 
         <div class="metric-label">Mejor cliente</div>
-        <div class="client-name" id="bestClientName">Sin registros</div>
+        <div class="client-name" id="bestClientName">Sin registros todavía</div>
 
         <div class="client-stats">
           <div class="client-stat">
@@ -1830,7 +2131,7 @@
 
       <div class="panel">
         <div class="panel-head">
-          <h3>Máquinas más frías</h3>
+          <h3>Máquinas con menor utilización</h3>
           <span class="tag">Menor uso</span>
         </div>
 
@@ -1889,24 +2190,33 @@
   <button
     class="nav-btn active"
     id="dashboardNav"
+    data-page="dashboard"
     onclick="showPage('dashboard')">
-    <span class="nav-icon-wrap"><span class="nav-icon">⌂</span></span>
+    <span class="nav-icon-wrap">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 11.5 12 4l8 7.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10v9a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
     Dashboard
   </button>
 
   <button
     class="nav-btn"
     id="machinesNav"
+    data-page="machines"
     onclick="showPage('machines')">
-    <span class="nav-icon-wrap"><span class="nav-icon">▦</span></span>
+    <span class="nav-icon-wrap">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.9"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.9"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.9"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.9"/></svg>
+    </span>
     Maquinaria
   </button>
 
   <button
     class="nav-btn"
     id="rentalsNav"
+    data-page="rentals"
     onclick="showPage('rentals')">
-    <span class="nav-icon-wrap"><span class="nav-icon">↕</span></span>
+    <span class="nav-icon-wrap">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M7 15V5M7 5 3.5 8.5M7 5l3.5 3.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 9v10M17 19l3.5-3.5M17 19l-3.5-3.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
     Rentas
   </button>
 
@@ -1917,7 +2227,7 @@
   onclick="openRentalModal()"
   title="Nueva renta"
   aria-label="Nueva renta">
-  +
+  <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
 </button>
 
 <!-- ======================
@@ -2241,7 +2551,7 @@
         <div style="
           width:70px;
           height:70px;
-          background:#ffd600;
+          background:#ffc800;
           border-radius:20px;
           display:grid;
           place-items:center;
@@ -2313,7 +2623,7 @@
     <div class="modal-body" style="padding:38px 28px;text-align:center">
 
       <div style="
-        width:64px;height:64px;background:#ffd600;border-radius:18px;
+        width:64px;height:64px;background:#ffc800;border-radius:18px;
         display:grid;place-items:center;font-size:28px;font-weight:900;
         margin:0 auto 18px;">
         C
@@ -2335,7 +2645,7 @@
         Continuar con Google
       </button>
 
-      <p id="authGateError" style="color:#b60000;font-size:11px;margin-top:14px;display:none">
+      <p id="authGateError" style="color:var(--red);font-size:11px;margin-top:14px;display:none">
       </p>
 
     </div>
@@ -2619,26 +2929,28 @@ function showPage(page) {
       element.classList.remove("active")
     );
 
-  document.querySelectorAll(".nav-btn")
+  // Misma navegación se refleja tanto en el nav inferior (móvil)
+  // como en la sidebar (escritorio); ambos comparten data-page.
+  document.querySelectorAll(".nav-btn, .sidebar-link[data-page]")
     .forEach(element =>
-      element.classList.remove("active")
+      element.classList.toggle(
+        "active",
+        element.dataset.page === page
+      )
     );
 
   if (page === "dashboard") {
     dashboardPage.classList.add("active");
-    dashboardNav.classList.add("active");
     updateDashboard();
   }
 
   if (page === "machines") {
     machinesPage.classList.add("active");
-    machinesNav.classList.add("active");
     renderMachines();
   }
 
   if (page === "rentals") {
     rentalsPage.classList.add("active");
-    rentalsNav.classList.add("active");
     renderRentalHistory();
   }
 
@@ -2740,7 +3052,9 @@ function renderMachines() {
 
   addCard.innerHTML = `
     <div>
-      <div class="add-circle">+</div>
+      <div class="add-circle">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </div>
       <strong>Agregar maquinaria</strong>
       <p>Registra un nuevo tipo de equipo.</p>
     </div>
@@ -3614,7 +3928,10 @@ function renderRentalHistory() {
 
     container.innerHTML = `
       <div class="panel">
-        Todavía no existen rentas registradas.
+        <div class="empty-state-inline">
+          <span>Sin rentas todavía</span>
+          <p>Registra tu primera renta para empezar a llevar el control.</p>
+        </div>
       </div>
     `;
 
@@ -3932,7 +4249,7 @@ function updateDashboard() {
   else {
 
     bestClientName.textContent =
-      "Sin registros";
+      "Sin registros todavía";
 
     bestClientRevenue.textContent =
       "$0";
@@ -4068,8 +4385,8 @@ function renderRevenueSparkline() {
         id="sparkGradient"
         x1="0" y1="0" x2="0" y2="1">
 
-        <stop offset="0%" stop-color="#ffd600" stop-opacity=".5"/>
-        <stop offset="100%" stop-color="#ffd600" stop-opacity="0"/>
+        <stop offset="0%" stop-color="#ffc800" stop-opacity=".5"/>
+        <stop offset="100%" stop-color="#ffc800" stop-opacity="0"/>
 
       </linearGradient>
     </defs>
@@ -4082,7 +4399,7 @@ function renderRevenueSparkline() {
     <polyline
       points="${polyline}"
       fill="none"
-      stroke="#ffd600"
+      stroke="#ffc800"
       stroke-width="2.6"
       stroke-linecap="round"
       stroke-linejoin="round">
@@ -4093,8 +4410,8 @@ function renderRevenueSparkline() {
         cx="${lastPoint.x}"
         cy="${lastPoint.y}"
         r="3.4"
-        fill="#ffd600"
-        stroke="#111111"
+        fill="#ffc800"
+        stroke="#171717"
         stroke-width="1.5">
       </circle>
     ` : ""}
@@ -4252,12 +4569,12 @@ function renderRevenueChart() {
 
         <stop
           offset="0%"
-          stop-color="#ffd600"
+          stop-color="#ffc800"
           stop-opacity=".32"/>
 
         <stop
           offset="100%"
-          stop-color="#ffd600"
+          stop-color="#ffc800"
           stop-opacity="0"/>
 
       </linearGradient>
@@ -4266,7 +4583,7 @@ function renderRevenueChart() {
     <line
       x1="0" y1="${baselineY}"
       x2="${width}" y2="${baselineY}"
-      stroke="#ececea"
+      stroke="#e5e5e2"
       stroke-width="1">
     </line>
 
@@ -4279,29 +4596,65 @@ function renderRevenueChart() {
     <path
       d="${linePath}"
       fill="none"
-      stroke="#111111"
+      stroke="#171717"
       stroke-width="2.5"
       stroke-linecap="round"
       stroke-linejoin="round">
     </path>
 
-    ${points.map(p => `
-      <circle
-        cx="${p.x}"
-        cy="${p.y}"
-        r="2.5"
-        fill="#111111"
-        opacity=".55">
-      </circle>
-      <circle
-        cx="${p.x}"
-        cy="${p.y}"
-        r="9"
-        fill="transparent"
-        stroke="none">
-        <title>${p.label}: ${money(p.value)}</title>
-      </circle>
-    `).join("")}
+    ${points.map(p => {
+
+      const tipW = 108;
+      const tipH = 38;
+
+      const tipX =
+        Math.min(
+          Math.max(p.x - tipW / 2, 4),
+          width - tipW - 4
+        );
+
+      const flip =
+        p.y - (tipH + 12) < 0;
+
+      const tipY =
+        flip
+          ? p.y + 12
+          : p.y - tipH - 12;
+
+      return `
+        <g class="chart-point">
+
+          <circle
+            class="chart-dot"
+            cx="${p.x}"
+            cy="${p.y}"
+            r="2.5"
+            fill="#171717"
+            opacity=".55">
+          </circle>
+
+          <circle
+            cx="${p.x}"
+            cy="${p.y}"
+            r="11"
+            fill="transparent">
+          </circle>
+
+          <g class="chart-tip" transform="translate(${tipX},${tipY})">
+            <rect
+              width="${tipW}"
+              height="${tipH}"
+              rx="8"
+              fill="#171717">
+            </rect>
+            <text x="10" y="15" font-size="8.5" fill="#a8a8a8" font-family="Inter, sans-serif">${p.label}</text>
+            <text x="10" y="29" font-size="12" font-weight="700" fill="#ffffff" font-family="Inter, sans-serif">${money(p.value)}</text>
+          </g>
+
+        </g>
+      `;
+
+    }).join("")}
   `;
 
 }
@@ -4349,6 +4702,19 @@ function renderMachineRanking(
 
   const container =
     document.getElementById(containerId);
+
+  if (!data.length) {
+
+    container.innerHTML = `
+      <div class="empty-state-inline">
+        <span>Sin datos todavía</span>
+        <p>Registra una renta para ver este ranking.</p>
+      </div>
+    `;
+
+    return;
+
+  }
 
   container.innerHTML =
     data.map((item,index) => `
@@ -4439,9 +4805,10 @@ function renderMaintenanceDashboard() {
   if (!events.length) {
 
     container.innerHTML =
-      `<p style="color:#999;font-size:11px">
-        Sin mantenimientos programados.
-      </p>`;
+      `<div class="empty-state-inline">
+        <span>Sin mantenimientos programados</span>
+        <p>Agrega maquinaria para empezar a programarlos.</p>
+      </div>`;
 
     return;
   }
