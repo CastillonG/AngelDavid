@@ -2403,31 +2403,16 @@ async function cosmaqLoadCloudData() {
 
     const data = snap.data() || {};
 
-    const cloudHasMachines = Array.isArray(data.machines) && data.machines.length > 0;
-    const cloudHasRentals = Array.isArray(data.rentals) && data.rentals.length > 0;
+    // La nube es siempre la fuente de verdad. Si está vacía (o el documento
+    // no tiene esos campos), se respeta como vacía: no se vuelve a subir
+    // nada de lo que haya quedado cacheado en este navegador.
+    machines = Array.isArray(data.machines) ? data.machines : [];
+    rentals = Array.isArray(data.rentals) ? data.rentals : [];
 
-    // Si la nube está vacía pero hay datos locales, subimos los locales
-    // en vez de bajar la nube vacía y borrar lo que ya tenías.
-    if (!cloudHasMachines && !cloudHasRentals && (localMachines.length || localRentals.length)) {
-      await ref.set({
-        machines: localMachines,
-        rentals: localRentals,
-        updatedAt: new Date().toISOString()
-      }, { merge: true });
-      return false;
-    }
+    localStorage.setItem("cosmaq-machines", JSON.stringify(machines));
+    localStorage.setItem("cosmaq-rentals", JSON.stringify(rentals));
 
-    if (cloudHasMachines) {
-      machines = data.machines;
-      localStorage.setItem("cosmaq-machines", JSON.stringify(machines));
-    }
-
-    if (cloudHasRentals) {
-      rentals = data.rentals;
-      localStorage.setItem("cosmaq-rentals", JSON.stringify(rentals));
-    }
-
-    return cloudHasMachines || cloudHasRentals;
+    return true;
   } catch (e) {
     console.warn("No se pudieron cargar los datos de COSMAQ desde Firebase:", e);
     return false;
