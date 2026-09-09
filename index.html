@@ -2388,17 +2388,23 @@ async function cosmaqLoadCloudData() {
     const ref = cosmaqDb.collection("cosmaqUsers").doc(cosmaqUser.uid);
     const snap = await ref.get();
 
-    // Datos locales actuales (variables reales de la app, no window.*)
-    const localMachines = (typeof machines !== "undefined" && machines) || [];
-    const localRentals = (typeof rentals !== "undefined" && rentals) || [];
-
+    // La nube es siempre la fuente de verdad. Si el documento no existe
+    // todavía (cuenta nueva, o se borró a propósito), se crea vacío y
+    // NUNCA se sube lo que haya quedado cacheado en este navegador.
     if (!snap.exists) {
       await ref.set({
-        machines: localMachines,
-        rentals: localRentals,
+        machines: [],
+        rentals: [],
         updatedAt: new Date().toISOString()
       });
-      return false;
+
+      machines = [];
+      rentals = [];
+
+      localStorage.setItem("cosmaq-machines", JSON.stringify(machines));
+      localStorage.setItem("cosmaq-rentals", JSON.stringify(rentals));
+
+      return true;
     }
 
     const data = snap.data() || {};
