@@ -332,16 +332,15 @@
     }
 
     .chart-box {
-      min-height: 285px;
+      min-height: 200px;
       position: relative;
     }
 
     .chart-values {
-      height: 215px;
+      height: 150px;
       position: relative;
-      border-bottom: 1px solid #ddd;
-      border-left: 1px solid #eee;
-      margin: 5px 5px 0 10px;
+      border-bottom: 1px solid #eeeeec;
+      margin: 5px 0 0;
     }
 
     .chart-svg {
@@ -754,54 +753,83 @@
     ========================== */
 
     .bottom-nav {
-      height: 70px;
-      background: var(--black);
-      border-radius: 19px;
+      height: 66px;
+      background: #16171b;
+      border-radius: 18px;
       position: fixed;
       bottom: 16px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 50;
-      width: min(500px, calc(100% - 28px));
-      display: flex;
-      justify-content: space-around;
+      width: min(420px, calc(100% - 28px));
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       align-items: center;
       box-shadow: 0 14px 40px rgba(0,0,0,.22);
+      border: 1px solid #232328;
     }
 
     .nav-btn {
-      width: 120px;
+      height: 100%;
       border: 0;
       background: transparent;
-      color: #777;
+      color: #7a7a82;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      justify-content: center;
+      gap: 5px;
       font-size: 10px;
       font-weight: 700;
+      letter-spacing: .1px;
+      transition: color .18s ease;
+    }
+
+    .nav-icon-wrap {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      transition: background .18s ease;
     }
 
     .nav-btn .nav-icon {
-      font-size: 19px;
+      font-size: 16px;
+      line-height: 1;
     }
 
     .nav-btn.active {
       color: var(--yellow);
     }
 
-    .rent-main-btn {
-      position: relative;
-      width: 56px;
-      height: 56px;
-      border-radius: 100%;
-      border: 5px solid #f4f4f1;
+    .nav-btn.active .nav-icon-wrap {
+      background: rgba(255,214,0,.14);
+    }
+
+    .fab-add {
+      position: fixed;
+      right: 20px;
+      bottom: 92px;
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      border: 0;
       background: var(--yellow);
       color: var(--black);
-      font-size: 29px;
-      font-weight: 300;
-      transform: translateY(-20px);
-      box-shadow: 0 7px 17px rgba(0,0,0,.24);
+      font-size: 22px;
+      font-weight: 400;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 22px rgba(0,0,0,.2);
+      z-index: 55;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+
+    .fab-add:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(0,0,0,.26);
     }
 
     /* =========================
@@ -1539,20 +1567,20 @@
       }
 
       .bottom-nav {
-        height: 64px;
+        height: 60px;
         bottom: 10px;
-        width: min(500px, calc(100% - 20px));
+        width: min(420px, calc(100% - 20px));
       }
 
       .nav-btn {
         width: auto;
-        flex: 1;
       }
 
-      .rent-main-btn {
-        width: 52px;
-        height: 52px;
-        font-size: 26px;
+      .fab-add {
+        bottom: 82px;
+        width: 44px;
+        height: 44px;
+        font-size: 20px;
       }
     }
 
@@ -1862,7 +1890,7 @@
     class="nav-btn active"
     id="dashboardNav"
     onclick="showPage('dashboard')">
-    <span class="nav-icon">⌂</span>
+    <span class="nav-icon-wrap"><span class="nav-icon">⌂</span></span>
     Dashboard
   </button>
 
@@ -1870,25 +1898,27 @@
     class="nav-btn"
     id="machinesNav"
     onclick="showPage('machines')">
-    <span class="nav-icon">▦</span>
+    <span class="nav-icon-wrap"><span class="nav-icon">▦</span></span>
     Maquinaria
-  </button>
-
-  <button
-    class="rent-main-btn"
-    onclick="openRentalModal()">
-    +
   </button>
 
   <button
     class="nav-btn"
     id="rentalsNav"
     onclick="showPage('rentals')">
-    <span class="nav-icon">↕</span>
+    <span class="nav-icon-wrap"><span class="nav-icon">↕</span></span>
     Rentas
   </button>
 
 </nav>
+
+<button
+  class="fab-add"
+  onclick="openRentalModal()"
+  title="Nueva renta"
+  aria-label="Nueva renta">
+  +
+</button>
 
 <!-- ======================
      MACHINE MODAL
@@ -4108,10 +4138,41 @@ function renderRevenueSparkline() {
 
 }
 
+function buildSmoothLine(points) {
+
+  if (points.length < 2) return "";
+
+  let d = `M ${points[0].x} ${points[0].y}`;
+
+  for (let i = 0; i < points.length - 1; i++) {
+
+    const p0 = points[i === 0 ? i : i - 1];
+    const p1 = points[i];
+    const p2 = points[i + 1];
+    const p3 = points[i + 2 === points.length ? i + 1 : i + 2];
+
+    const cp1x = p1.x + (p2.x - p0.x) / 6;
+    const cp1y = p1.y + (p2.y - p0.y) / 6;
+    const cp2x = p2.x - (p3.x - p1.x) / 6;
+    const cp2y = p2.y - (p3.y - p1.y) / 6;
+
+    d += ` C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${p2.x} ${p2.y}`;
+
+  }
+
+  return d;
+
+}
+
 function renderRevenueChart() {
 
   const year =
     new Date().getFullYear();
+
+  const monthNames = [
+    "Enero","Febrero","Marzo","Abril","Mayo","Junio",
+    "Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"
+  ];
 
   const monthly =
     Array(12).fill(0);
@@ -4144,7 +4205,10 @@ function renderRevenueChart() {
     1000;
 
   const height =
-    210;
+    150;
+
+  const topPadding = 14;
+  const bottomPadding = 6;
 
   const points =
     monthly.map((value,index) => {
@@ -4153,29 +4217,28 @@ function renderRevenueChart() {
         (index / 11) * width;
 
       const y =
-        height -
+        height - bottomPadding -
         (value / max) *
-        (height - 25);
+        (height - topPadding - bottomPadding);
 
       return {
         x,
         y,
-        value
+        value,
+        label: monthNames[index]
       };
 
     });
 
-  const polyline =
-    points
-      .map(p =>
-        `${p.x},${p.y}`
-      )
-      .join(" ");
+  const linePath =
+    buildSmoothLine(points);
 
-  const area =
-    `0,${height} ` +
-    polyline +
-    ` ${width},${height}`;
+  const areaPath =
+    linePath +
+    ` L ${points[points.length - 1].x} ${height} L ${points[0].x} ${height} Z`;
+
+  const baselineY =
+    height - bottomPadding;
 
   revenueChart.innerHTML = `
 
@@ -4190,38 +4253,53 @@ function renderRevenueChart() {
         <stop
           offset="0%"
           stop-color="#ffd600"
-          stop-opacity=".45"/>
+          stop-opacity=".32"/>
 
         <stop
           offset="100%"
           stop-color="#ffd600"
-          stop-opacity=".02"/>
+          stop-opacity="0"/>
 
       </linearGradient>
     </defs>
 
-    <polygon
-      points="${area}"
-      fill="url(#chartGradient)">
-    </polygon>
+    <line
+      x1="0" y1="${baselineY}"
+      x2="${width}" y2="${baselineY}"
+      stroke="#ececea"
+      stroke-width="1">
+    </line>
 
-    <polyline
-      points="${polyline}"
+    <path
+      d="${areaPath}"
+      fill="url(#chartGradient)"
+      stroke="none">
+    </path>
+
+    <path
+      d="${linePath}"
       fill="none"
       stroke="#111111"
-      stroke-width="7"
+      stroke-width="2.5"
       stroke-linecap="round"
       stroke-linejoin="round">
-    </polyline>
+    </path>
 
     ${points.map(p => `
       <circle
         cx="${p.x}"
         cy="${p.y}"
-        r="8"
-        fill="#ffd600"
-        stroke="#111111"
-        stroke-width="5">
+        r="2.5"
+        fill="#111111"
+        opacity=".55">
+      </circle>
+      <circle
+        cx="${p.x}"
+        cy="${p.y}"
+        r="9"
+        fill="transparent"
+        stroke="none">
+        <title>${p.label}: ${money(p.value)}</title>
       </circle>
     `).join("")}
   `;
